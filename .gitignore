@@ -5,3 +5,6 @@ node_modules/
 .quartz/
 tsconfig.tsbuildinfo
 public/
+
+# local preview logs
+serve.*.log
