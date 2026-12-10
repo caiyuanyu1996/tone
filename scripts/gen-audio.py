@@ -14,19 +14,51 @@ Word mode: units are syllables, hand-syllabified in PLANS, sharing each
 edge-tts word span weighted by spelling length. Sentence mode: units are
 words, straight from WordBoundary events, with the nucleus word flagged.
 
-Usage:  python scripts/gen-audio.py
+Compact plan syntax (preferred for new entries):
+  "'" prefix = primary stress, "," prefix = secondary stress
+  "·" (or "-") separates syllables; spaces separate spoken words
+  word:     "a re·'cord"      -> a | re | ˈcord
+  word:     "pho·'tog·ra·phy"
+  sentence: "The housing is 'waterproof"
+
+Usage:
+  python scripts/gen-audio.py            # regenerate every ITEM
+  python scripts/gen-audio.py record-noun  # regenerate one slug only
 Proxy:  honors HTTPS_PROXY / HTTP_PROXY environment variables automatically.
 """
 
 import asyncio
 import json
 import pathlib
+import sys
 
 import edge_tts
 
 VOICE = "en-GB-SoniaNeural"
 RATE = "-10%"
 TICKS_PER_SECOND = 10_000_000
+
+
+def parse_token(token: str) -> tuple[str, str | None]:
+    """'cord -> (cord, primary); ,pho -> (pho, secondary); plain -> None."""
+    if token.startswith("'"):
+        return token[1:], "primary"
+    if token.startswith(","):
+        return token[1:], "secondary"
+    return token, None
+
+
+def coerce_plan(mode: str, plan: list | str) -> list:
+    """Accept both the verbose tuple form and the compact string syntax."""
+    if isinstance(plan, list):
+        return plan
+    if mode == "word":
+        return [
+            [parse_token(syllable) for syllable in word.replace("-", "·").split("·")]
+            for word in plan.split()
+        ]
+    return [parse_token(word) for word in plan.split()]
+
 
 # (slug, spoken text, mode, plan, tone)
 # word plan:     one entry per spoken word; each word is a list of
@@ -171,9 +203,12 @@ async def generate(slug: str, text: str, mode: str, plan: list, tone: str | None
 
 
 async def main() -> None:
+    only = set(sys.argv[1:])
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for slug, text, mode, plan, tone in ITEMS:
-        await generate(slug, text, mode, plan, tone)
+    for slug, text, mode, raw_plan, tone in ITEMS:
+        if only and slug not in only:
+            continue
+        await generate(slug, text, mode, coerce_plan(mode, raw_plan), tone)
 
 
 if __name__ == "__main__":

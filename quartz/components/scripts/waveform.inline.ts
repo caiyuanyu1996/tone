@@ -25,6 +25,7 @@ interface TimingManifest {
 interface PitchPoint {
   t: number
   st: number // semitones relative to the clip median; NaN = unvoiced gap
+  interpolated?: boolean // bridged across a consonant closure, drawn dashed
 }
 
 const MARK = "waveEnhanced"
@@ -34,6 +35,9 @@ const HOP_SIZE = 256 // 16 ms
 const F0_MIN = 75
 const F0_MAX = 400
 const CLARITY = 0.3
+const MAX_FILL_GAP = 12 // ~190 ms: consonant closures bridged, longer pauses stay open
+const TOP_PAD = 10
+const RAIL_H = 18 // bottom strip reserved for syllable number ticks
 
 let sharedCtx: AudioContext | null = null
 const players: WavePlayer[] = []
@@ -67,8 +71,31 @@ function downsample(input: Float32Array, inRate: number, outRate: number): Float
 function median3(values: number[]): number[] {
   const out = values.slice()
   for (let i = 1; i < values.length - 1; i++) {
-    const triad = [values[i - 1], values[i], values[i + 1]].sort((a, b) => a - b)
-    out[i] = triad[1]
+    if (!Number.isFinite(values[i])) continue
+    const triad = [values[i - 1], values[i], values[i + 1]]
+      .filter(Number.isFinite)
+      .sort((a, b) => a - b)
+    if (triad.length >= 2) out[i] = triad[Math.floor(triad.length / 2)]
+  }
+  return out
+}
+
+// Weighted 5-tap low-pass on top of the median, so the teaching curve reads
+// as a melody line instead of jittery measurements. NaN frames are skipped.
+function smooth5(values: number[]): number[] {
+  const weights = [1, 2, 3, 2, 1]
+  const out = values.slice()
+  for (let i = 2; i < values.length - 2; i++) {
+    let num = 0
+    let den = 0
+    for (let k = -2; k <= 2; k++) {
+      const v = values[i + k]
+      if (Number.isFinite(v)) {
+        num += v * weights[k + 2]
+        den += weights[k + 2]
+      }
+    }
+    if (den > 0) out[i] = num / den
   }
   return out
 }
@@ -113,32 +140,50 @@ function trackPitch(channel: Float32Array, inRate: number): PitchPoint[] {
     rawHz.push(bestLag > 0 ? PITCH_SAMPLE_RATE / bestLag : null)
   }
 
-  // Parabolic refinement happens implicitly through median smoothing next.
+  // Despike octave/halving errors: a frame far outside its local voiced
+  // neighborhood is almost always an autocorrelation octave slip, not pitch.
+  for (let i = 0; i < rawHz.length; i++) {
+    if (rawHz[i] === null) continue
+    const neighbors: number[] = []
+    for (let k = Math.max(0, i - 2); k <= Math.min(rawHz.length - 1, i + 2); k++) {
+      if (k !== i && rawHz[k] !== null) neighbors.push(rawHz[k] as number)
+    }
+    if (neighbors.length < 2) continue
+    const local = neighbors.sort((a, b) => a - b)[Math.floor(neighbors.length / 2)]
+    const hz = rawHz[i] as number
+    if (hz > local * 1.6 || hz < local * 0.625) rawHz[i] = null
+  }
+
   const voiced = rawHz.filter((v): v is number => v !== null)
   if (voiced.length === 0) return times.map((t) => ({ t, st: NaN }))
   const sortedHz = voiced.slice().sort((a, b) => a - b)
   const medianHz = sortedHz[Math.floor(sortedHz.length / 2)]
 
   const hzFilled = rawHz.slice()
-  // Interpolate short unvoiced gaps (consonant closures), keep long ones.
+  const bridged = new Array<boolean>(rawHz.length).fill(false)
+  // Interpolate unvoiced closures up to ~190 ms; longer pauses stay open and
+  // are later hinted with a faint dotted bridge rather than a solid claim.
   let gapStart = -1
   for (let i = 0; i <= hzFilled.length; i++) {
     const isGap = i < hzFilled.length && hzFilled[i] === null
     if (isGap && gapStart === -1) gapStart = i
     if (!isGap && gapStart !== -1) {
       const gapLen = i - gapStart
-      if (gapLen <= 4 && gapStart > 0 && i < hzFilled.length) {
+      if (gapLen <= MAX_FILL_GAP && gapStart > 0 && i < hzFilled.length) {
         const left = hzFilled[gapStart - 1] as number
         const right = hzFilled[i] as number
-        for (let k = gapStart; k < i; k++) hzFilled[k] = left + ((right - left) * (k - gapStart + 1)) / (gapLen + 1)
+        for (let k = gapStart; k < i; k++) {
+          hzFilled[k] = left + ((right - left) * (k - gapStart + 1)) / (gapLen + 1)
+          bridged[k] = true
+        }
       }
       gapStart = -1
     }
   }
 
   const semi = hzFilled.map((hz) => (hz === null ? NaN : 12 * Math.log2(hz / medianHz)))
-  const smoothed = median3(semi)
-  return times.map((t, i) => ({ t, st: smoothed[i] }))
+  const smoothed = smooth5(median3(semi))
+  return times.map((t, i) => ({ t, st: smoothed[i], interpolated: bridged[i] && Number.isFinite(smoothed[i]) }))
 }
 
 // ---- Player ---------------------------------------------------------------
@@ -407,6 +452,7 @@ class WavePlayer {
   private pitchYAt(t: number): number | null {
     const rect = this.canvas.getBoundingClientRect()
     const span = Math.max(0.1, this.pitchMax - this.pitchMin)
+    const plotH = rect.height - RAIL_H - TOP_PAD
     for (let i = 1; i < this.pitch.length; i++) {
       const a = this.pitch[i - 1]
       const b = this.pitch[i]
@@ -414,11 +460,27 @@ class WavePlayer {
         if (!Number.isFinite(a.st) || !Number.isFinite(b.st)) return null
         const ratio = (t - a.t) / Math.max(0.0001, b.t - a.t)
         const st = a.st + (b.st - a.st) * ratio
-        const pad = 12
-        return pad + (1 - (st - this.pitchMin) / span) * (rect.height - pad * 2)
+        return TOP_PAD + (1 - (st - this.pitchMin) / span) * plotH
       }
     }
     return null
+  }
+
+  private strokeSmooth(points: { x: number; y: number }[]) {
+    const { ctx } = this
+    if (points.length === 0) return
+    ctx.moveTo(points[0].x, points[0].y)
+    if (points.length === 1) {
+      ctx.lineTo(points[0].x + 0.01, points[0].y)
+      return
+    }
+    for (let i = 1; i < points.length - 1; i++) {
+      const midX = (points[i].x + points[i + 1].x) / 2
+      const midY = (points[i].y + points[i + 1].y) / 2
+      ctx.quadraticCurveTo(points[i].x, points[i].y, midX, midY)
+    }
+    const last = points[points.length - 1]
+    ctx.lineTo(last.x, last.y)
   }
 
   private draw() {
@@ -426,14 +488,17 @@ class WavePlayer {
     const rect = canvas.getBoundingClientRect()
     const width = rect.width
     const height = rect.height
+    const plotBottom = height - RAIL_H
     ctx.clearRect(0, 0, width, height)
 
-    const middle = height / 2
+    const middle = TOP_PAD + (plotBottom - TOP_PAD) / 2
     const progress = this.audio.duration ? this.audio.currentTime / this.audio.duration : 0
     const playheadX = progress * width
     const lightgray = this.cssVar("--lightgray", "#d9dce1")
     const secondary = this.cssVar("--secondary", "#7b5cff")
     const tertiary = this.cssVar("--tertiary", "#30a46c")
+    const duration = this.audio.duration || this.manifest?.duration || 0
+    const xFor = (t: number) => (duration ? (t / duration) * width : 0)
 
     // Faint loudness envelope, context only — pitch is the protagonist.
     const barWidth = 2
@@ -443,49 +508,143 @@ class WavePlayer {
     ctx.globalAlpha = 0.22
     for (let i = 0; i < usableBars; i++) {
       const peak = envelope[Math.floor((i / usableBars) * envelope.length)] ?? 0.08
-      const barHeight = Math.max(2, peak * (height - 10))
+      const barHeight = Math.max(2, peak * (plotBottom - TOP_PAD - 6))
       const x = i * (barWidth + gap) + gap / 2
       ctx.fillRect(x, middle - barHeight / 2, barWidth, barHeight)
     }
     ctx.globalAlpha = 1
 
-    // Pitch contour as a glowing semitone curve, broken on unvoiced gaps.
-    if (pitch.some((p) => Number.isFinite(p.st))) {
-      const span = Math.max(0.1, this.pitchMax - this.pitchMin)
-      const pad = 12
-      const xFor = (t: number) => (this.audio.duration ? (t / this.audio.duration) * width : 0)
-      const yFor = (st: number) => pad + (1 - (st - this.pitchMin) / span) * (height - pad * 2)
-
+    // Syllable/word guides: dotted dividers plus a numbered tick rail so each
+    // part of the curve can be mapped to syllable 1, 2, 3 … without letters.
+    if (this.manifest && duration) {
+      const units = this.manifest.units
+      ctx.save()
+      ctx.strokeStyle = lightgray
+      ctx.fillStyle = lightgray
+      ctx.lineWidth = 1
+      ctx.setLineDash([2, 4])
+      ctx.globalAlpha = 0.35
       ctx.beginPath()
-      let pen = false
-      for (const point of pitch) {
-        if (!Number.isFinite(point.st)) {
-          pen = false
-          continue
-        }
-        const x = xFor(point.t)
-        const y = yFor(point.st)
-        if (!pen) {
-          ctx.moveTo(x, y)
-          pen = true
-        } else {
-          ctx.lineTo(x, y)
-        }
-      }
-      ctx.lineWidth = 2.4
-      ctx.lineJoin = "round"
-      ctx.strokeStyle = tertiary
-      ctx.shadowColor = tertiary
-      ctx.shadowBlur = 8
+      ctx.moveTo(0, plotBottom + 0.5)
+      ctx.lineTo(width, plotBottom + 0.5)
       ctx.stroke()
-      ctx.shadowBlur = 0
+      ctx.globalAlpha = 0.18
+      for (const unit of units) {
+        if (unit.start <= 0) continue
+        const x = xFor(unit.start)
+        ctx.beginPath()
+        ctx.moveTo(x, TOP_PAD)
+        ctx.lineTo(x, plotBottom)
+        ctx.stroke()
+      }
+      ctx.setLineDash([])
+      ctx.globalAlpha = 1
+      ctx.textAlign = "center"
+      ctx.textBaseline = "middle"
+      units.forEach((unit, i) => {
+        const x = xFor((unit.start + unit.end) / 2)
+        const isPrimary = unit.stress === "primary"
+        const isSecondary = unit.stress === "secondary"
+        ctx.beginPath()
+        ctx.moveTo(x, plotBottom)
+        ctx.lineTo(x - 3.5, plotBottom + 5)
+        ctx.lineTo(x + 3.5, plotBottom + 5)
+        ctx.closePath()
+        ctx.fillStyle = isPrimary ? tertiary : isSecondary ? secondary : lightgray
+        ctx.globalAlpha = isPrimary || isSecondary ? 1 : 0.75
+        ctx.fill()
+        ctx.font = isPrimary
+          ? "700 11px ui-monospace, monospace"
+          : isSecondary
+            ? "700 10px ui-monospace, monospace"
+            : "10px ui-monospace, monospace"
+        ctx.fillText(String(i + 1), x, height - 5)
+      })
+      ctx.restore()
     }
 
-    if (this.audio.duration) {
-      // Hairline playhead.
+    // Pitch contour as a glowing semitone curve. Measured frames are solid;
+    // frames bridged across consonant closures are dashed. Long unvoiced
+    // pauses get a faint dotted hint so the eye keeps its place.
+    if (duration && pitch.some((p) => Number.isFinite(p.st))) {
+      const span = Math.max(0.1, this.pitchMax - this.pitchMin)
+      const plotH = plotBottom - TOP_PAD
+      const yFor = (st: number) => TOP_PAD + (1 - (st - this.pitchMin) / span) * plotH
+      const xy = pitch.map((p) => ({ x: xFor(p.t), y: Number.isFinite(p.st) ? yFor(p.st) : NaN, p }))
+
+      const strokeRun = (pts: typeof xy, dashed: boolean) => {
+        if (pts.length === 0) return
+        ctx.beginPath()
+        this.strokeSmooth(pts.map((q) => ({ x: q.x, y: q.y })))
+        ctx.lineWidth = 2.4
+        ctx.lineJoin = "round"
+        ctx.lineCap = "round"
+        if (dashed) {
+          ctx.setLineDash([4, 4])
+          ctx.strokeStyle = tertiary
+          ctx.globalAlpha = 0.55
+          ctx.shadowBlur = 0
+        } else {
+          ctx.setLineDash([])
+          ctx.strokeStyle = tertiary
+          ctx.globalAlpha = 1
+          ctx.shadowColor = tertiary
+          ctx.shadowBlur = 8
+        }
+        ctx.stroke()
+        ctx.setLineDash([])
+        ctx.shadowBlur = 0
+        ctx.globalAlpha = 1
+      }
+
+      // Dotted continuity hints across genuine pauses (long NaN stretches).
+      ctx.save()
+      ctx.strokeStyle = tertiary
+      ctx.globalAlpha = 0.28
+      ctx.lineWidth = 1.4
+      ctx.setLineDash([1, 5])
+      for (let i = 1; i < xy.length - 1; i++) {
+        if (Number.isFinite(xy[i].y)) continue
+        let l = i - 1
+        while (l >= 0 && Number.isNaN(xy[l].y)) l--
+        let r = i + 1
+        while (r < xy.length && Number.isNaN(xy[r].y)) r++
+        if (l >= 0 && r < xy.length) {
+          ctx.beginPath()
+          ctx.moveTo(xy[l].x, xy[l].y)
+          ctx.lineTo(xy[r].x, xy[r].y)
+          ctx.stroke()
+        }
+        i = r
+      }
+      ctx.restore()
+
+      // Solid/dashed voiced runs; dash style switches mid-run at closures.
+      let run: typeof xy = []
+      let runBridged = false
+      const flush = () => {
+        if (run.length) strokeRun(run, runBridged)
+        run = []
+      }
+      for (const q of xy) {
+        if (Number.isNaN(q.y)) {
+          flush()
+          runBridged = false
+          continue
+        }
+        const bridged = !!q.p.interpolated
+        if (run.length && bridged !== runBridged) flush()
+        runBridged = bridged
+        run.push(q)
+      }
+      flush()
+    }
+
+    if (duration) {
+      // Hairline playhead, confined to the plot area.
       ctx.beginPath()
       ctx.moveTo(playheadX, 4)
-      ctx.lineTo(playheadX, height - 4)
+      ctx.lineTo(playheadX, plotBottom)
       ctx.strokeStyle = secondary
       ctx.globalAlpha = 0.45
       ctx.lineWidth = 1
