@@ -3,6 +3,12 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
+  # Commits made by the Generate audio workflow use the built-in GITHUB_TOKEN,
+  # whose push events cannot trigger another workflow directly. workflow_run
+  # fires from Actions infrastructure once that workflow finishes.
+  workflow_run:
+    workflows: ["Generate audio"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -15,6 +21,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
