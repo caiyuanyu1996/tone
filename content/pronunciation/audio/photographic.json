@@ -1,0 +1,68 @@
+{
+ "text": "photographic",
+ "duration": 1.397,
+ "tokens": [
+  {
+   "ch": "p",
+   "start": 0.119,
+   "end": 0.226,
+   "stress": "secondary"
+  },
+  {
+   "ch": "h",
+   "start": 0.226,
+   "end": 0.332
+  },
+  {
+   "ch": "o",
+   "start": 0.332,
+   "end": 0.439
+  },
+  {
+   "ch": "t",
+   "start": 0.439,
+   "end": 0.545
+  },
+  {
+   "ch": "o",
+   "start": 0.545,
+   "end": 0.652
+  },
+  {
+   "ch": "g",
+   "start": 0.652,
+   "end": 0.758,
+   "stress": "primary"
+  },
+  {
+   "ch": "r",
+   "start": 0.758,
+   "end": 0.865
+  },
+  {
+   "ch": "a",
+   "start": 0.865,
+   "end": 0.971
+  },
+  {
+   "ch": "p",
+   "start": 0.971,
+   "end": 1.078
+  },
+  {
+   "ch": "h",
+   "start": 1.078,
+   "end": 1.184
+  },
+  {
+   "ch": "i",
+   "start": 1.184,
+   "end": 1.291
+  },
+  {
+   "ch": "c",
+   "start": 1.291,
+   "end": 1.397
+  }
+ ]
+}

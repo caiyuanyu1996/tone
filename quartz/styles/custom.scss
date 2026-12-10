@@ -1,12 +1,12 @@
 @use "./variables.scss" as *;
 
-// ---- Waveform audio player (enhances audio[data-wave]) ----
+// ---- Waveform audio player with karaoke letter track ----
 .wave-player {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   margin: 0.6rem 0 1rem;
-  padding: 0.55rem 0.8rem;
+  padding: 0.7rem 0.9rem;
   border: 1px solid var(--lightgray);
   border-radius: 12px;
   background: color-mix(in srgb, var(--lightgray) 18%, transparent);
@@ -21,8 +21,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     padding: 0;
     border: none;
     border-radius: 50%;
@@ -40,8 +40,26 @@
       transform: scale(0.96);
     }
 
-    svg {
-      margin-left: 2px; // optical centering of the play triangle
+    &::before {
+      content: "";
+      display: block;
+      width: 0;
+      height: 0;
+      margin-left: 2px;
+      border-style: solid;
+      border-width: 7px 0 7px 12px;
+      border-color: transparent transparent transparent var(--light);
+      transition: none;
+    }
+
+    &.is-playing::before {
+      margin-left: 0;
+      border: none;
+      width: 13px;
+      height: 15px;
+      background:
+        linear-gradient(var(--light), var(--light)) left / 4px 100% no-repeat,
+        linear-gradient(var(--light), var(--light)) right / 4px 100% no-repeat;
     }
   }
 
@@ -50,9 +68,91 @@
     outline-offset: 2px;
   }
 
-  .wave-canvas {
+  .wave-track {
     flex: 1 1 auto;
-    height: 48px;
+    min-width: 0;
+  }
+
+  .wave-letters {
+    position: relative;
+    height: 30px;
+    margin-bottom: 2px;
+  }
+
+  .wave-letter {
+    position: absolute;
+    top: 6px;
+    transform: translateX(-50%);
+    padding: 0 2px;
+    border: none;
+    background: none;
+    font-family: var(--codeFont);
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--gray);
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s ease;
+
+    &:hover {
+      color: var(--tertiary);
+    }
+
+    &.played {
+      color: var(--secondary);
+    }
+
+    // IPA stress marks stay visible before playback, so the stressed
+    // syllable reads at a glance: ˈ primary, ˌ secondary.
+    &.stress-primary {
+      color: var(--tertiary);
+      font-weight: 700;
+
+      &::before {
+        content: "ˈ";
+        color: var(--tertiary);
+      }
+    }
+
+    &.stress-secondary {
+      font-weight: 600;
+
+      &::before {
+        content: "ˌ";
+        color: var(--gray);
+      }
+    }
+
+    &.stress-primary::before,
+    &.stress-secondary::before {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    &.active {
+      color: var(--tertiary);
+      font-weight: 700;
+      text-shadow: 0 0 10px color-mix(in srgb, var(--tertiary) 55%, transparent);
+      animation: waveLetterPop 0.2s ease-out;
+    }
+  }
+
+  @keyframes waveLetterPop {
+    0% {
+      transform: translateX(-50%) translateY(-7px) scale(1.5);
+    }
+    100% {
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+  }
+
+  .wave-canvas {
+    height: 84px;
     width: 100%;
     cursor: pointer;
     touch-action: pan-y;
@@ -76,15 +176,31 @@
 @media (max-width: 600px) {
   .wave-player {
     gap: 0.5rem;
-    padding: 0.45rem 0.6rem;
+    padding: 0.55rem 0.65rem;
 
     .wave-play {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
+    }
+
+    .wave-letters {
+      height: 26px;
+    }
+
+    .wave-letter {
+      top: 5px;
+      font-size: 11px;
+      padding: 0 1px;
+
+      &.stress-primary::before,
+      &.stress-secondary::before {
+        top: -7px;
+        font-size: 10px;
+      }
     }
 
     .wave-canvas {
-      height: 42px;
+      height: 66px;
     }
 
     .wave-time {

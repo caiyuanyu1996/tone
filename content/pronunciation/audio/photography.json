@@ -1,0 +1,62 @@
+{
+ "text": "photography",
+ "duration": 1.199,
+ "tokens": [
+  {
+   "ch": "p",
+   "start": 0.101,
+   "end": 0.201
+  },
+  {
+   "ch": "h",
+   "start": 0.201,
+   "end": 0.301
+  },
+  {
+   "ch": "o",
+   "start": 0.301,
+   "end": 0.401
+  },
+  {
+   "ch": "t",
+   "start": 0.401,
+   "end": 0.5,
+   "stress": "primary"
+  },
+  {
+   "ch": "o",
+   "start": 0.5,
+   "end": 0.6
+  },
+  {
+   "ch": "g",
+   "start": 0.6,
+   "end": 0.7
+  },
+  {
+   "ch": "r",
+   "start": 0.7,
+   "end": 0.8
+  },
+  {
+   "ch": "a",
+   "start": 0.8,
+   "end": 0.899
+  },
+  {
+   "ch": "p",
+   "start": 0.899,
+   "end": 0.999
+  },
+  {
+   "ch": "h",
+   "start": 0.999,
+   "end": 1.099
+  },
+  {
+   "ch": "y",
+   "start": 1.099,
+   "end": 1.199
+  }
+ ]
+}
