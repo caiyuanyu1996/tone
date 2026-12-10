@@ -185,8 +185,8 @@ ITEMS = [
     ("in-wh-repeat", "Sorry, where did you buy it?", "sentence", "Sorry 'where did you buy it", "rising"),
     ("in-list", "We checked the seals, the port, and the housing.", "sentence",
      "We checked the 'seals the 'port and the 'housing", "falling"),
-    ("in-keys-default", "I lost my keys.", "sentence", "I lost my 'keys", "falling"),
-    ("in-keys-contrast", "I lost my keys.", "sentence", "I lost 'my keys", "falling"),
+    ("in-keys-default", "I lost my car keys.", "sentence", "I lost my car 'keys", "falling"),
+    ("in-keys-contrast", "I lost my car keys.", "sentence", "I lost 'my car keys", "falling"),
 ]
 
 OUT_DIR = pathlib.Path(__file__).resolve().parent.parent / "content" / "pronunciation" / "audio"

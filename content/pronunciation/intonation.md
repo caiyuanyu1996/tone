@@ -63,11 +63,11 @@ The rising items signal "more coming"; the fall signals "done".
 
 The nucleus lands on the **last content word** by default, but moves under contrast:
 
-- "I lost my **keys**." ↘
-- "I lost **my** keys." ↘ (not yours)
+- "I lost my car **keys**." ↘
+- "I lost **my** car keys." ↘ (not yours)
 
-<audio data-wave controls preload="none" src="audio/in-keys-default.mp3">I lost my keys — nucleus on keys</audio>
+<audio data-wave controls preload="none" src="audio/in-keys-default.mp3">I lost my car keys — nucleus on keys</audio>
 
-<audio data-wave controls preload="none" src="audio/in-keys-contrast.mp3">I lost MY keys — nucleus on my</audio>
+<audio data-wave controls preload="none" src="audio/in-keys-contrast.mp3">I lost MY car keys — nucleus on my</audio>
 
 That movement is the same mechanism as [[sentence-stress|contrastive stress]] — intonation is what that stress does to pitch.
