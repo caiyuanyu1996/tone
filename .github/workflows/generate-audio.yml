@@ -1,0 +1,67 @@
+name: Generate audio
+
+# Serverless TTS pipeline: runs on GitHub-hosted runners, so no personal or
+# company machine is involved. Manual trigger only — edge-tts is called on
+# demand, never on every deploy.
+#
+# Usage: Actions tab -> "Generate audio" -> Run workflow
+#   slug left empty -> regenerate every ITEM in scripts/gen-audio.py
+#   slug filled in  -> generate one slug, e.g. "economic"
+#
+# Generated mp3/json are committed back with the built-in token; that commit
+# then triggers Deploy Quartz to GitHub Pages automatically.
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Slug to generate (leave empty for all items)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: audio-gen
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install edge-tts
+        run: python -m pip install edge-tts==7.4.2
+
+      - name: Generate mp3 and timing sidecars
+        env:
+          # GitHub runners reach the edge-tts endpoint directly; kept here so
+          # a self-hosted runner behind a proxy can override it via secrets.
+          HTTPS_PROXY: ${{ secrets.HTTPS_PROXY }}
+          HTTP_PROXY: ${{ secrets.HTTP_PROXY }}
+        run: |
+          if [ -n "${{ github.event.inputs.slug }}" ]; then
+            python scripts/gen-audio.py "${{ github.event.inputs.slug }}"
+          else
+            python scripts/gen-audio.py
+          fi
+
+      - name: Commit generated files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/pronunciation/audio
+          if git diff --cached --quiet; then
+            echo "No audio changes to commit."
+          else
+            git commit -m "chore(audio): regenerate TTS clips via workflow"
+            git push
+          fi

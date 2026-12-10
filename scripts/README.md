@@ -7,6 +7,16 @@
 | `gen-audio.py` 调 edge-tts（微软免费神经语音，无 API key） | 你的电脑 | 要，走本机代理 `127.0.0.1:7990` | `content/pronunciation/audio/<slug>.mp3` + 同名 `.json` |
 | F0 基频曲线、音节刻度、播放光点 | 访客浏览器，`waveform.inline.ts` 纯前端自相关算法 | **不要**，纯静态文件 | 无额外产物 |
 
+## 云端生成（推荐：不依赖公司电脑，也不怕云电脑清零）
+
+`gen-audio.py` 已经装进 GitHub Actions（`.github/workflows/generate-audio.yml`），跑在 GitHub 的免费托管 runner 上（public 仓库不收费），本机什么都不用装：
+
+1. 在仓库网页上编辑 `scripts/gen-audio.py` 的 ITEMS（或本地改完 push），并在 `.md` 挂好 audio 标签；
+2. 仓库 **Actions → Generate audio → Run workflow**，`slug` 留空生成全部、填单个 slug 只生成一条；
+3. runner 自动装 edge-tts、联网合成、把 mp3/json 以 `github-actions[bot]` 身份提交回仓库；这个提交会自动触发 Pages 部署，约 1 分钟后线上生效。
+
+公司电脑、宿舍电脑、会清零的云主机都只是"编辑器"，真正的执行环境在 GitHub 上，换任何设备都不影响。本地 Python 流程保留为离线备用方案。
+
 ## 曲线图例（教学含义）
 
 - **实线发光绿线**：实际测到浊音的基频；**虚线**：辅音持阻（如 /k/ /s/）造成的短停顿，已插值桥接；**点状细线**：词/句之间的真实停顿，只提示走向、不假装那里有声音。
