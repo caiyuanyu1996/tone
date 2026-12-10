@@ -21,6 +21,12 @@ A large group shifts stress by word class: noun first, verb second.
 | **OB**ject | ob**JECT** |
 | **IN**crease | in**CREASE** |
 
+Listen to the contrast — noun first, verb second:
+
+<audio controls preload="none" src="audio/record-noun.mp3">a record (noun)</audio>
+
+<audio controls preload="none" src="audio/record-verb.mp3">to record (verb)</audio>
+
 This is why "I want to **reCORD** a **REcord**" sounds natural and "I want to **RE**cord a re**CORD**" sounds like a mistake.
 
 ## Suffix-driven stress
@@ -47,6 +53,13 @@ Two-word compounds stress the **first** element:
 Say each pair, exaggerating the weak syllable until it becomes /ə/:
 
 - **PHO**tograph — pho**TO**graphy — photo**GRAPH**ic
+
+<audio controls preload="none" src="audio/photograph.mp3">photograph</audio>
+
+<audio controls preload="none" src="audio/photography.mp3">photography</audio>
+
+<audio controls preload="none" src="audio/photographic.mp3">photographic</audio>
+
 - **COM**fort — **COM**fortable (/ˈkʌmftəbl/, three syllables, not four)
 - **NEC**essary — ne**CES**sity
 
