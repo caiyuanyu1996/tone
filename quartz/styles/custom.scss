@@ -1,12 +1,12 @@
 @use "./variables.scss" as *;
 
-// ---- Waveform audio player with karaoke letter track ----
+// ---- Pitch-contour player: syllable chips + F0 curve ----
 .wave-player {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   margin: 0.6rem 0 1rem;
-  padding: 0.7rem 0.9rem;
+  padding: 0.75rem 0.9rem;
   border: 1px solid var(--lightgray);
   border-radius: 12px;
   background: color-mix(in srgb, var(--lightgray) 18%, transparent);
@@ -73,86 +73,73 @@
     min-width: 0;
   }
 
-  .wave-letters {
+  .wave-tone {
+    margin-bottom: 2px;
+    font-family: var(--codeFont);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--tertiary);
+  }
+
+  .wave-units {
     position: relative;
     height: 30px;
     margin-bottom: 2px;
   }
 
-  .wave-letter {
+  // Static syllable/word chips. They never bounce: English rhythm is
+  // syllable-timed, and the moving pitch dot carries the melody.
+  .wave-unit {
     position: absolute;
-    top: 6px;
+    top: 3px;
     transform: translateX(-50%);
-    padding: 0 2px;
-    border: none;
-    background: none;
+    padding: 1px 8px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--lightgray) 26%, transparent);
     font-family: var(--codeFont);
     font-size: 13px;
-    line-height: 1.35;
+    line-height: 1.4;
+    white-space: nowrap;
     color: var(--gray);
     cursor: pointer;
     user-select: none;
-    transition: color 0.15s ease;
+    transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 
     &:hover {
+      border-color: var(--tertiary);
       color: var(--tertiary);
     }
 
     &.played {
       color: var(--secondary);
+      background: color-mix(in srgb, var(--secondary) 14%, transparent);
     }
 
-    // IPA stress marks stay visible before playback, so the stressed
-    // syllable reads at a glance: ˈ primary, ˌ secondary.
+    // Lexical stress stays visible at rest: ˈ primary, ˌ secondary
+    // (the mark is prepended to the chip text in JS).
     &.stress-primary {
       color: var(--tertiary);
       font-weight: 700;
-
-      &::before {
-        content: "ˈ";
-        color: var(--tertiary);
-      }
+      border-color: color-mix(in srgb, var(--tertiary) 55%, transparent);
     }
 
     &.stress-secondary {
       font-weight: 600;
-
-      &::before {
-        content: "ˌ";
-        color: var(--gray);
-      }
-    }
-
-    &.stress-primary::before,
-    &.stress-secondary::before {
-      position: absolute;
-      top: -9px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1;
+      border-color: color-mix(in srgb, var(--gray) 45%, transparent);
     }
 
     &.active {
-      color: var(--tertiary);
+      color: var(--light);
+      background: var(--tertiary);
+      border-color: var(--tertiary);
       font-weight: 700;
-      text-shadow: 0 0 10px color-mix(in srgb, var(--tertiary) 55%, transparent);
-      animation: waveLetterPop 0.2s ease-out;
-    }
-  }
-
-  @keyframes waveLetterPop {
-    0% {
-      transform: translateX(-50%) translateY(-7px) scale(1.5);
-    }
-    100% {
-      transform: translateX(-50%) translateY(0) scale(1);
     }
   }
 
   .wave-canvas {
-    height: 84px;
+    height: 96px;
     width: 100%;
     cursor: pointer;
     touch-action: pan-y;
@@ -160,7 +147,7 @@
 
   .wave-time {
     flex: 0 0 auto;
-    min-width: 5.2rem;
+    min-width: 3.4rem;
     text-align: right;
     font-variant-numeric: tabular-nums;
     font-size: 0.82rem;
@@ -176,35 +163,29 @@
 @media (max-width: 600px) {
   .wave-player {
     gap: 0.5rem;
-    padding: 0.55rem 0.65rem;
+    padding: 0.6rem 0.65rem;
 
     .wave-play {
       width: 36px;
       height: 36px;
     }
 
-    .wave-letters {
-      height: 26px;
+    .wave-units {
+      height: 27px;
     }
 
-    .wave-letter {
-      top: 5px;
+    .wave-unit {
+      top: 2px;
       font-size: 11px;
-      padding: 0 1px;
-
-      &.stress-primary::before,
-      &.stress-secondary::before {
-        top: -7px;
-        font-size: 10px;
-      }
+      padding: 1px 6px;
     }
 
     .wave-canvas {
-      height: 66px;
+      height: 72px;
     }
 
     .wave-time {
-      min-width: 4.6rem;
+      min-width: 3rem;
       font-size: 0.75rem;
     }
   }

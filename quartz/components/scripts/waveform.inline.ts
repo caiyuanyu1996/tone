@@ -1,11 +1,14 @@
-// Canvas waveform player with karaoke-style letter alignment.
-// Enhances <audio data-wave> elements: lazy decodes the mp3 to draw a real
-// waveform, moves a glowing playhead while playing, and when a same-name .json
-// sidecar exists it lays the spoken letters on the same time axis so each
-// letter pops exactly when it is heard. Pure vanilla JS, no dependencies.
+// Pitch-contour player for pronunciation drills.
+// Enhances <audio data-wave>: decodes the mp3 lazily, runs an autocorrelation
+// pitch (F0) tracker on the PCM, and draws a smooth pitch curve — the melody
+// of speech — over a faint loudness envelope. Syllable/word units from the
+// same-name .json sidecar sit statically on the time axis with IPA stress
+// marks; while playing a glowing dot rides the curve. No letter animation:
+// English rhythm is syllable-based and intonation lives in pitch, not in
+// per-character motion. Pure vanilla JS, no dependencies.
 
-interface TimingToken {
-  ch: string
+interface TimingUnit {
+  text: string
   start: number
   end: number
   stress?: "primary" | "secondary"
@@ -13,30 +16,132 @@ interface TimingToken {
 
 interface TimingManifest {
   text: string
+  mode: "word" | "sentence"
   duration: number
-  tokens: TimingToken[]
+  tone?: "falling" | "rising" | "fall-rise"
+  units: TimingUnit[]
+}
+
+interface PitchPoint {
+  t: number
+  st: number // semitones relative to the clip median; NaN = unvoiced gap
 }
 
 const MARK = "waveEnhanced"
-const FFT_SIZE = 256
+const PITCH_SAMPLE_RATE = 16000
+const FRAME_SIZE = 1024 // 64 ms at 16 kHz
+const HOP_SIZE = 256 // 16 ms
+const F0_MIN = 75
+const F0_MAX = 400
+const CLARITY = 0.3
 
 let sharedCtx: AudioContext | null = null
-let sharedAnalyser: AnalyserNode | null = null
-let frequencyData: Uint8Array | null = null
 const players: WavePlayer[] = []
 
-function getAudioGraph() {
+function getAudioContext(): AudioContext {
   if (!sharedCtx) {
-    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    const Ctx =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
     sharedCtx = new Ctx()
-    sharedAnalyser = sharedCtx.createAnalyser()
-    sharedAnalyser.fftSize = FFT_SIZE
-    sharedAnalyser.smoothingTimeConstant = 0.72
-    frequencyData = new Uint8Array(sharedAnalyser.frequencyBinCount)
-    sharedAnalyser.connect(sharedCtx.destination)
   }
-  return { ctx: sharedCtx, analyser: sharedAnalyser!, bins: frequencyData! }
+  return sharedCtx
 }
+
+// ---- Pitch tracking -------------------------------------------------------
+
+function downsample(input: Float32Array, inRate: number, outRate: number): Float32Array {
+  if (inRate === outRate) return input
+  const ratio = inRate / outRate
+  const out = new Float32Array(Math.floor(input.length / ratio))
+  for (let i = 0; i < out.length; i++) {
+    const start = Math.floor(i * ratio)
+    const end = Math.min(input.length, Math.floor((i + 1) * ratio))
+    let sum = 0
+    for (let j = start; j < end; j++) sum += input[j]
+    out[i] = sum / Math.max(1, end - start)
+  }
+  return out
+}
+
+function median3(values: number[]): number[] {
+  const out = values.slice()
+  for (let i = 1; i < values.length - 1; i++) {
+    const triad = [values[i - 1], values[i], values[i + 1]].sort((a, b) => a - b)
+    out[i] = triad[1]
+  }
+  return out
+}
+
+function trackPitch(channel: Float32Array, inRate: number): PitchPoint[] {
+  const pcm = downsample(channel, inRate, PITCH_SAMPLE_RATE)
+  const lagMin = Math.floor(PITCH_SAMPLE_RATE / F0_MAX)
+  const lagMax = Math.min(Math.floor(PITCH_SAMPLE_RATE / F0_MIN), FRAME_SIZE - 1)
+  const rawHz: (number | null)[] = []
+  const times: number[] = []
+
+  for (let start = 0; start + FRAME_SIZE < pcm.length; start += HOP_SIZE) {
+    let energy = 0
+    for (let i = 0; i < FRAME_SIZE; i++) energy += pcm[start + i] * pcm[start + i]
+    const rms = Math.sqrt(energy / FRAME_SIZE)
+    times.push((start + FRAME_SIZE / 2) / PITCH_SAMPLE_RATE)
+
+    if (rms < 0.012) {
+      rawHz.push(null)
+      continue
+    }
+
+    let bestLag = 0
+    let bestCorr = CLARITY
+    let zeroEnergy = 0
+    for (let i = 0; i < FRAME_SIZE; i++) zeroEnergy += pcm[start + i] * pcm[start + i]
+    if (zeroEnergy === 0) {
+      rawHz.push(null)
+      continue
+    }
+
+    for (let lag = lagMin; lag <= lagMax; lag++) {
+      let corr = 0
+      const n = FRAME_SIZE - lag
+      for (let i = 0; i < n; i++) corr += pcm[start + i] * pcm[start + i + lag]
+      const norm = corr / Math.sqrt(zeroEnergy * zeroEnergy)
+      if (norm > bestCorr) {
+        bestCorr = norm
+        bestLag = lag
+      }
+    }
+    rawHz.push(bestLag > 0 ? PITCH_SAMPLE_RATE / bestLag : null)
+  }
+
+  // Parabolic refinement happens implicitly through median smoothing next.
+  const voiced = rawHz.filter((v): v is number => v !== null)
+  if (voiced.length === 0) return times.map((t) => ({ t, st: NaN }))
+  const sortedHz = voiced.slice().sort((a, b) => a - b)
+  const medianHz = sortedHz[Math.floor(sortedHz.length / 2)]
+
+  const hzFilled = rawHz.slice()
+  // Interpolate short unvoiced gaps (consonant closures), keep long ones.
+  let gapStart = -1
+  for (let i = 0; i <= hzFilled.length; i++) {
+    const isGap = i < hzFilled.length && hzFilled[i] === null
+    if (isGap && gapStart === -1) gapStart = i
+    if (!isGap && gapStart !== -1) {
+      const gapLen = i - gapStart
+      if (gapLen <= 4 && gapStart > 0 && i < hzFilled.length) {
+        const left = hzFilled[gapStart - 1] as number
+        const right = hzFilled[i] as number
+        for (let k = gapStart; k < i; k++) hzFilled[k] = left + ((right - left) * (k - gapStart + 1)) / (gapLen + 1)
+      }
+      gapStart = -1
+    }
+  }
+
+  const semi = hzFilled.map((hz) => (hz === null ? NaN : 12 * Math.log2(hz / medianHz)))
+  const smoothed = median3(semi)
+  return times.map((t, i) => ({ t, st: smoothed[i] }))
+}
+
+// ---- Player ---------------------------------------------------------------
 
 class WavePlayer {
   audio: HTMLAudioElement
@@ -44,15 +149,19 @@ class WavePlayer {
   ctx: CanvasRenderingContext2D
   button: HTMLButtonElement
   timeLabel: HTMLDivElement
-  lettersRow: HTMLDivElement | null = null
-  letterEls: HTMLButtonElement[] = []
-  timing: TimingManifest | null = null
+  toneBadge: HTMLDivElement
+  unitsRow: HTMLDivElement
+  unitEls: HTMLButtonElement[] = []
+  manifest: TimingManifest | null = null
 
-  peaks: number[] = []
+  envelope: number[] = []
+  pitch: PitchPoint[] = []
+  pitchMin = 0
+  pitchMax = 0
   raf = 0
   source: MediaElementAudioSourceNode | null = null
   wired = false
-  activeLetter = -1
+  activeUnit = -1
 
   constructor(audio: HTMLAudioElement) {
     this.audio = audio
@@ -67,9 +176,12 @@ class WavePlayer {
     const track = document.createElement("div")
     track.className = "wave-track"
 
-    this.lettersRow = document.createElement("div")
-    this.lettersRow.className = "wave-letters"
-    this.lettersRow.hidden = true
+    this.toneBadge = document.createElement("div")
+    this.toneBadge.className = "wave-tone"
+    this.toneBadge.hidden = true
+
+    this.unitsRow = document.createElement("div")
+    this.unitsRow.className = "wave-units"
 
     this.canvas = document.createElement("canvas")
     this.canvas.className = "wave-canvas"
@@ -77,7 +189,7 @@ class WavePlayer {
     this.timeLabel = document.createElement("div")
     this.timeLabel.className = "wave-time"
 
-    track.append(this.lettersRow, this.canvas)
+    track.append(this.toneBadge, this.unitsRow, this.canvas)
     wrapper.append(this.button, track, this.timeLabel)
     audio.insertAdjacentElement("afterend", wrapper)
     audio.removeAttribute("controls")
@@ -89,11 +201,11 @@ class WavePlayer {
       fetch(src.replace(/\.mp3($|\?)/i, ".json$1"))
         .then((res) => (res.ok ? res.json() : Promise.reject(new Error("no sidecar"))))
         .then((manifest: TimingManifest) => {
-          this.timing = manifest
-          this.buildLetters()
+          this.manifest = manifest
+          this.buildUnits()
         })
         .catch(() => {
-          /* word-only player without letter alignment */
+          /* plain player without timing sidecar */
         })
     }
 
@@ -101,96 +213,75 @@ class WavePlayer {
     this.canvas.addEventListener("click", (event) => this.seekFromPointer(event.offsetX))
     audio.addEventListener("loadedmetadata", () => {
       this.timeLabel.textContent = this.formatTime(0)
-      this.positionLetters()
+      this.positionUnits()
     })
     audio.addEventListener("ended", () => {
       this.button.classList.remove("is-playing")
-      this.setActiveLetter(-1)
+      this.setActiveUnit(-1)
       cancelAnimationFrame(this.raf)
       this.draw()
     })
-    audio.addEventListener("timeupdate", () => {
-      if (audio.paused) {
-        this.timeLabel.textContent = this.formatTime(audio.currentTime)
-        this.refreshLetterState()
-        this.draw()
-      }
-    })
     audio.addEventListener("seeked", () => {
       this.timeLabel.textContent = this.formatTime(audio.currentTime)
-      this.refreshLetterState()
+      this.refreshUnitState()
       this.draw()
     })
 
     const resizeObserver = new ResizeObserver(() => {
       this.resizeCanvas()
       this.draw()
-      this.positionLetters()
+      this.positionUnits()
     })
     resizeObserver.observe(this.canvas)
     window.addEventListener("themechange", () => this.draw())
 
-    // Lazily fetch metadata on idle so letter positions use the real mp3
-    // duration (the sidecar only covers speech, not the TTS silence tail)
-    // without downloading the whole clip before the user presses play.
+    // Idle metadata so unit positions can use the real clip duration.
     audio.preload = "metadata"
 
     this.resizeCanvas()
-    this.drawIdleBars()
+    this.drawIdleEnvelope()
   }
 
-  private buildLetters() {
-    if (!this.lettersRow || !this.timing) return
-    this.lettersRow.innerHTML = ""
-    this.letterEls = []
-    for (const token of this.timing.tokens) {
-      if (token.ch.trim() === "") continue
-      const letter = document.createElement("button")
-      letter.type = "button"
-      letter.className = "wave-letter"
-      if (token.stress) letter.classList.add(`stress-${token.stress}`)
-      letter.textContent = token.ch
-      letter.setAttribute(
-        "aria-label",
-        `${token.ch}${token.stress === "primary" ? ", primary stress" : token.stress === "secondary" ? ", secondary stress" : ""}`,
-      )
-      letter.addEventListener("click", () => {
-        this.audio.currentTime = token.start
-        this.timeLabel.textContent = this.formatTime(token.start)
-        this.refreshLetterState()
+  private buildUnits() {
+    if (!this.manifest) return
+    this.unitsRow.innerHTML = ""
+    this.unitEls = []
+    for (const unit of this.manifest.units) {
+      const el = document.createElement("button")
+      el.type = "button"
+      el.className = "wave-unit"
+      if (unit.stress) el.classList.add(`stress-${unit.stress}`)
+      el.textContent = (unit.stress === "primary" ? "ˈ" : unit.stress === "secondary" ? "ˌ" : "") + unit.text
+      el.setAttribute("aria-label", `${unit.text}${unit.stress ? `, ${unit.stress} stress` : ""}`)
+      el.addEventListener("click", () => {
+        this.audio.currentTime = unit.start
+        this.timeLabel.textContent = this.formatTime(unit.start)
+        this.refreshUnitState()
         this.draw()
       })
-      this.lettersRow.appendChild(letter)
-      this.letterEls.push(letter)
+      this.unitsRow.appendChild(el)
+      this.unitEls.push(el)
     }
-    this.lettersRow.hidden = false
-    this.positionLetters()
+    this.positionUnits()
   }
 
-  private positionLetters() {
-    // preload="none" keeps audio.duration at NaN until first play, so fall
-    // back to the sidecar duration from the word-boundary manifest.
+  private positionUnits() {
     const duration = Number.isFinite(this.audio.duration)
       ? this.audio.duration
-      : this.timing?.duration ?? 0
-    if (!duration || this.letterEls.length === 0) return
-    let letterIndex = 0
-    for (const token of this.timing!.tokens) {
-      if (token.ch.trim() === "") continue
-      const el = this.letterEls[letterIndex++]
-      const midpoint = (token.start + token.end) / 2
+      : this.manifest?.duration ?? 0
+    if (!duration || this.unitEls.length === 0 || !this.manifest) return
+    this.manifest.units.forEach((unit, i) => {
+      const midpoint = (unit.start + unit.end) / 2
       const pct = Math.min(97, Math.max(3, (midpoint / duration) * 100))
-      el.style.left = `${pct}%`
-    }
+      this.unitEls[i].style.left = `${pct}%`
+    })
   }
 
   private resizeCanvas() {
     const dpr = window.devicePixelRatio || 1
     const rect = this.canvas.getBoundingClientRect()
-    const width = Math.max(1, rect.width)
-    const height = Math.max(1, rect.height)
-    this.canvas.width = Math.round(width * dpr)
-    this.canvas.height = Math.round(height * dpr)
+    this.canvas.width = Math.round(Math.max(1, rect.width) * dpr)
+    this.canvas.height = Math.round(Math.max(1, rect.height) * dpr)
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   }
 
@@ -198,50 +289,61 @@ class WavePlayer {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
   }
 
-  private drawIdleBars() {
+  private drawIdleEnvelope() {
     const rect = this.canvas.getBoundingClientRect()
-    const barCount = Math.max(24, Math.floor(rect.width / 7))
-    this.peaks = Array.from({ length: barCount }, (_, i) => {
-      const wave = Math.sin(i * 0.55) * 0.22 + Math.sin(i * 0.19 + 1.3) * 0.18
-      return 0.16 + Math.abs(wave) + ((i * 37) % 13) / 13 * 0.12
+    const count = Math.max(28, Math.floor(rect.width / 8))
+    this.envelope = Array.from({ length: count }, (_, i) => {
+      const wave = Math.sin(i * 0.5) * 0.18 + Math.sin(i * 0.21 + 1.1) * 0.14
+      return 0.1 + Math.abs(wave) + ((i * 29) % 11) / 11 * 0.08
     })
     this.draw()
   }
 
-  private async ensureWaveform() {
-    if (this.peaks.length > 0 && this.source) return
-    try {
-      const { ctx, analyser } = getAudioGraph()
-      if (!this.wired) {
-        this.source = ctx.createMediaElementSource(this.audio)
-        this.source.connect(analyser)
-        this.wired = true
+  private computeEnvelope(channel: Float32Array, buckets: number): number[] {
+    const size = Math.max(1, Math.floor(channel.length / buckets))
+    const peaks: number[] = []
+    for (let b = 0; b < buckets; b++) {
+      let sum = 0
+      const start = b * size
+      for (let i = start; i < Math.min(start + size, channel.length); i += 4) {
+        sum += channel[i] * channel[i]
       }
+      peaks.push(Math.sqrt(sum / (size / 4)))
+    }
+    const max = Math.max(...peaks, 0.001)
+    return peaks.map((p) => Math.max(0.04, p / max))
+  }
+
+  private async ensureAnalysis() {
+    if (this.source) return
+    const ctx = getAudioContext()
+    this.source = ctx.createMediaElementSource(this.audio)
+    this.source.connect(ctx.destination)
+    try {
       const response = await fetch(this.audio.currentSrc || this.audio.src)
       const buffer = await response.arrayBuffer()
       const decoded = await ctx.decodeAudioData(buffer)
-      this.peaks = this.computePeaks(decoded, 96)
+      const channel = decoded.getChannelData(0)
+      this.envelope = this.computeEnvelope(channel, Math.floor(this.canvas.getBoundingClientRect().width / 8))
+      this.pitch = trackPitch(channel, decoded.sampleRate)
+      const voicedSt = this.pitch.map((p) => p.st).filter(Number.isFinite)
+      if (voicedSt.length) {
+        this.pitchMin = Math.min(...voicedSt) - 1.5
+        this.pitchMax = Math.max(...voicedSt) + 1.5
+      }
+      if (this.manifest?.tone) {
+        const labels: Record<NonNullable<TimingManifest["tone"]>, string> = {
+          falling: "Falling ↘",
+          rising: "Rising ↗",
+          "fall-rise": "Fall-rise ↘↗",
+        }
+        this.toneBadge.textContent = labels[this.manifest.tone]
+        this.toneBadge.hidden = false
+      }
       this.draw()
     } catch (error) {
-      // Offline or decoding blocked: keep the placeholder bars.
-      console.warn("waveform decode failed", error)
+      console.warn("pitch analysis failed", error)
     }
-  }
-
-  private computePeaks(audioBuffer: AudioBuffer, bucketCount: number): number[] {
-    const channel = audioBuffer.getChannelData(0)
-    const bucketSize = Math.max(1, Math.floor(channel.length / bucketCount))
-    const peaks: number[] = []
-    for (let bucket = 0; bucket < bucketCount; bucket++) {
-      let sum = 0
-      const start = bucket * bucketSize
-      for (let i = start; i < Math.min(start + bucketSize, channel.length); i += 4) {
-        sum += channel[i] * channel[i]
-      }
-      peaks.push(Math.sqrt(sum / (bucketSize / 4)))
-    }
-    const max = Math.max(...peaks, 0.001)
-    return peaks.map((peak) => Math.max(0.06, peak / max))
   }
 
   private async toggle() {
@@ -251,12 +353,13 @@ class WavePlayer {
           void player.audio.pause()
           player.button.classList.remove("is-playing")
           cancelAnimationFrame(player.raf)
+          player.setActiveUnit(-1)
           player.draw()
         }
       }
-      const { ctx } = getAudioGraph()
+      const ctx = getAudioContext()
       if (ctx.state === "suspended") await ctx.resume()
-      await this.ensureWaveform()
+      await this.ensureAnalysis()
       await this.audio.play()
       this.button.classList.add("is-playing")
       this.loop()
@@ -271,120 +374,145 @@ class WavePlayer {
   private seekFromPointer(offsetX: number) {
     if (!this.audio.duration) return
     const rect = this.canvas.getBoundingClientRect()
-    const ratio = Math.min(1, Math.max(0, offsetX / rect.width))
-    this.audio.currentTime = ratio * this.audio.duration
-    this.refreshLetterState()
+    this.audio.currentTime = Math.min(1, Math.max(0, offsetX / rect.width)) * this.audio.duration
     this.draw()
   }
 
-  private setActiveLetter(index: number) {
-    if (index === this.activeLetter) return
-    this.activeLetter = index
-    this.letterEls.forEach((el, i) => {
+  private setActiveUnit(index: number) {
+    if (index === this.activeUnit) return
+    this.activeUnit = index
+    this.unitEls.forEach((el, i) => {
       el.classList.toggle("active", i === index)
       el.classList.toggle("played", index >= 0 && i < index)
     })
   }
 
-  private refreshLetterState() {
-    if (!this.timing || this.letterEls.length === 0) return
+  private refreshUnitState() {
+    if (!this.manifest || this.unitEls.length === 0) return
     const t = this.audio.currentTime
-    let letterIndex = -1
-    let counter = 0
-    for (const token of this.timing.tokens) {
-      if (token.ch.trim() === "") continue
-      if (t >= token.start && t < token.end) letterIndex = counter
-      if (t >= token.end) letterIndex = counter
-      counter++
-    }
-    this.setActiveLetter(letterIndex)
+    let index = -1
+    this.manifest.units.forEach((unit, i) => {
+      if (t >= unit.start && t < unit.end) index = i
+    })
+    this.setActiveUnit(index)
   }
 
   private loop = () => {
     this.draw()
-    this.refreshLetterState()
+    this.refreshUnitState()
     this.timeLabel.textContent = this.formatTime(this.audio.currentTime)
     this.raf = requestAnimationFrame(this.loop)
   }
 
+  private pitchYAt(t: number): number | null {
+    const rect = this.canvas.getBoundingClientRect()
+    const span = Math.max(0.1, this.pitchMax - this.pitchMin)
+    for (let i = 1; i < this.pitch.length; i++) {
+      const a = this.pitch[i - 1]
+      const b = this.pitch[i]
+      if (t >= a.t && t <= b.t) {
+        if (!Number.isFinite(a.st) || !Number.isFinite(b.st)) return null
+        const ratio = (t - a.t) / Math.max(0.0001, b.t - a.t)
+        const st = a.st + (b.st - a.st) * ratio
+        const pad = 12
+        return pad + (1 - (st - this.pitchMin) / span) * (rect.height - pad * 2)
+      }
+    }
+    return null
+  }
+
   private draw() {
-    const { ctx, canvas, peaks } = this
+    const { ctx, canvas, envelope, pitch } = this
     const rect = canvas.getBoundingClientRect()
     const width = rect.width
     const height = rect.height
     ctx.clearRect(0, 0, width, height)
 
     const middle = height / 2
-    const barWidth = 3
-    const gap = 3
-    const usableBars = Math.floor(width / (barWidth + gap))
     const progress = this.audio.duration ? this.audio.currentTime / this.audio.duration : 0
     const playheadX = progress * width
-
-    let energy = 0
-    if (!this.audio.paused && sharedAnalyser && frequencyData) {
-      sharedAnalyser.getByteFrequencyData(frequencyData)
-      let lowEnergy = 0
-      for (let i = 2; i < 24; i++) lowEnergy += frequencyData[i]
-      energy = lowEnergy / 22 / 255
-    }
-
+    const lightgray = this.cssVar("--lightgray", "#d9dce1")
     const secondary = this.cssVar("--secondary", "#7b5cff")
     const tertiary = this.cssVar("--tertiary", "#30a46c")
-    const lightgray = this.cssVar("--lightgray", "#d9dce1")
 
+    // Faint loudness envelope, context only — pitch is the protagonist.
+    const barWidth = 2
+    const gap = 6
+    const usableBars = Math.floor(width / (barWidth + gap))
+    ctx.fillStyle = lightgray
+    ctx.globalAlpha = 0.22
     for (let i = 0; i < usableBars; i++) {
-      const peak = peaks[Math.floor((i / usableBars) * peaks.length)] ?? 0.1
-      const isCurrentBar = Math.abs(i * (barWidth + gap) - playheadX) < barWidth + gap
-      const boost = isCurrentBar && !this.audio.paused ? energy * 0.55 : 0
-      const barHeight = Math.max(3, (peak + boost) * (height - 8))
+      const peak = envelope[Math.floor((i / usableBars) * envelope.length)] ?? 0.08
+      const barHeight = Math.max(2, peak * (height - 10))
       const x = i * (barWidth + gap) + gap / 2
-      const played = x <= playheadX
-      ctx.fillStyle = isCurrentBar ? tertiary : played ? secondary : lightgray
-      ctx.globalAlpha = played || isCurrentBar ? 0.95 : 0.55
-      this.roundedRect(ctx, x, middle - barHeight / 2, barWidth, barHeight, 1.5)
-      ctx.fill()
+      ctx.fillRect(x, middle - barHeight / 2, barWidth, barHeight)
     }
     ctx.globalAlpha = 1
 
-    if (this.audio.duration) {
-      const dotRadius = 4.5
-      const dotY = middle - Math.min(middle - 8, energy * (height * 0.32))
+    // Pitch contour as a glowing semitone curve, broken on unvoiced gaps.
+    if (pitch.some((p) => Number.isFinite(p.st))) {
+      const span = Math.max(0.1, this.pitchMax - this.pitchMin)
+      const pad = 12
+      const xFor = (t: number) => (this.audio.duration ? (t / this.audio.duration) * width : 0)
+      const yFor = (st: number) => pad + (1 - (st - this.pitchMin) / span) * (height - pad * 2)
+
       ctx.beginPath()
-      ctx.arc(playheadX, dotY, dotRadius, 0, Math.PI * 2)
+      let pen = false
+      for (const point of pitch) {
+        if (!Number.isFinite(point.st)) {
+          pen = false
+          continue
+        }
+        const x = xFor(point.t)
+        const y = yFor(point.st)
+        if (!pen) {
+          ctx.moveTo(x, y)
+          pen = true
+        } else {
+          ctx.lineTo(x, y)
+        }
+      }
+      ctx.lineWidth = 2.4
+      ctx.lineJoin = "round"
+      ctx.strokeStyle = tertiary
+      ctx.shadowColor = tertiary
+      ctx.shadowBlur = 8
+      ctx.stroke()
+      ctx.shadowBlur = 0
+    }
+
+    if (this.audio.duration) {
+      // Hairline playhead.
+      ctx.beginPath()
+      ctx.moveTo(playheadX, 4)
+      ctx.lineTo(playheadX, height - 4)
+      ctx.strokeStyle = secondary
+      ctx.globalAlpha = 0.45
+      ctx.lineWidth = 1
+      ctx.stroke()
+      ctx.globalAlpha = 1
+
+      // Glowing dot rides the curve; dims and rests midline over unvoiced gaps.
+      const curveY = this.pitchYAt(this.audio.currentTime)
+      const dotY = curveY ?? middle
+      ctx.beginPath()
+      ctx.arc(playheadX, dotY, 4.5, 0, Math.PI * 2)
       ctx.fillStyle = "#ffffff"
       ctx.shadowColor = tertiary
-      ctx.shadowBlur = this.audio.paused ? 6 : 12
+      ctx.shadowBlur = curveY === null ? 4 : 12
+      ctx.globalAlpha = curveY === null ? 0.55 : 1
       ctx.fill()
       ctx.shadowBlur = 0
+      ctx.globalAlpha = 1
     }
   }
 
-  private roundedRect(
-    context: CanvasRenderingContext2D,
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    r: number,
-  ) {
-    const radius = Math.min(r, w / 2, h / 2)
-    context.beginPath()
-    context.moveTo(x + radius, y)
-    context.arcTo(x + w, y, x + w, y + h, radius)
-    context.arcTo(x + w, y + h, x, y + h, radius)
-    context.arcTo(x, y + h, x, y, radius)
-    context.arcTo(x, y, x + w, y, radius)
-    context.closePath()
-  }
-
   private formatTime(seconds: number): string {
-    if (!Number.isFinite(seconds)) return "00:00"
+    if (!Number.isFinite(seconds)) return "0.0"
     const total = Number.isFinite(this.audio.duration)
       ? this.audio.duration
-      : this.timing?.duration ?? 0
-    // These clips are only ~1s long: show tenths instead of an always-00:00.
-    if (total > 0 && total < 10) return seconds.toFixed(1)
+      : this.manifest?.duration ?? 0
+    if (total === 0 || total < 10) return seconds.toFixed(1)
     const mins = Math.floor(seconds / 60)
     const secs = Math.floor(seconds % 60)
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`

@@ -1,56 +1,22 @@
 {
  "text": "photograph",
+ "mode": "word",
  "duration": 1.226,
- "tokens": [
+ "units": [
   {
-   "ch": "p",
+   "text": "pho",
    "start": 0.101,
-   "end": 0.214,
+   "end": 0.439,
    "stress": "primary"
   },
   {
-   "ch": "h",
-   "start": 0.214,
-   "end": 0.326
-  },
-  {
-   "ch": "o",
-   "start": 0.326,
-   "end": 0.439
-  },
-  {
-   "ch": "t",
+   "text": "to",
    "start": 0.439,
-   "end": 0.551
-  },
-  {
-   "ch": "o",
-   "start": 0.551,
    "end": 0.664
   },
   {
-   "ch": "g",
+   "text": "graph",
    "start": 0.664,
-   "end": 0.776
-  },
-  {
-   "ch": "r",
-   "start": 0.776,
-   "end": 0.889
-  },
-  {
-   "ch": "a",
-   "start": 0.889,
-   "end": 1.001
-  },
-  {
-   "ch": "p",
-   "start": 1.001,
-   "end": 1.114
-  },
-  {
-   "ch": "h",
-   "start": 1.114,
    "end": 1.226
   }
  ]

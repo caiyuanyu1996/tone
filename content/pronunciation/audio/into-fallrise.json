@@ -1,0 +1,24 @@
+{
+ "text": "It's waterproof, but...",
+ "mode": "sentence",
+ "duration": 2.032,
+ "units": [
+  {
+   "text": "It's",
+   "start": 0.101,
+   "end": 0.365
+  },
+  {
+   "text": "waterproof",
+   "start": 0.379,
+   "end": 1.296,
+   "stress": "primary"
+  },
+  {
+   "text": "but",
+   "start": 1.574,
+   "end": 2.032
+  }
+ ],
+ "tone": "fall-rise"
+}

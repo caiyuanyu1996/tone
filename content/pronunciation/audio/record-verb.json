@@ -1,52 +1,23 @@
 {
  "text": "to record",
+ "mode": "word",
  "duration": 1.074,
- "tokens": [
+ "units": [
   {
-   "ch": "t",
+   "text": "to",
    "start": 0.101,
-   "end": 0.199
-  },
-  {
-   "ch": "o",
-   "start": 0.199,
    "end": 0.296
   },
   {
-   "ch": " ",
-   "start": 0.296,
-   "end": 0.31
-  },
-  {
-   "ch": "r",
+   "text": "re",
    "start": 0.31,
-   "end": 0.437
-  },
-  {
-   "ch": "e",
-   "start": 0.437,
    "end": 0.564
   },
   {
-   "ch": "c",
+   "text": "cord",
    "start": 0.564,
-   "end": 0.692,
+   "end": 1.074,
    "stress": "primary"
-  },
-  {
-   "ch": "o",
-   "start": 0.692,
-   "end": 0.819
-  },
-  {
-   "ch": "r",
-   "start": 0.819,
-   "end": 0.946
-  },
-  {
-   "ch": "d",
-   "start": 0.946,
-   "end": 1.074
   }
  ]
 }

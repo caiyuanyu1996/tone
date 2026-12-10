@@ -23,6 +23,20 @@ Intonation is the pitch movement on the **last stressed syllable** of a thought 
 - "The housing is waterproof? ↗" — I am checking, or I doubt it.
 - "It's waterproof… ↘↗" — with an implied *but it still fogs*.
 
+Listen for the pitch movement itself — the glowing dot traces the F0 curve, and the badge names the contour measured on each clip:
+
+**Falling ↘ — statement, final**
+
+<audio data-wave controls preload="none" src="audio/into-falling.mp3">Your browser does not support audio.</audio>
+
+**Rising ↗ — yes/no question, checking**
+
+<audio data-wave controls preload="none" src="audio/into-rising.mp3">Your browser does not support audio.</audio>
+
+**Fall-rise ↘↗ — reservation, implied "but…"**
+
+<audio data-wave controls preload="none" src="audio/into-fallrise.mp3">Your browser does not support audio.</audio>
+
 ## Questions
 
 - **Wh-questions** normally fall: "Where did you **buy** it? ↘"

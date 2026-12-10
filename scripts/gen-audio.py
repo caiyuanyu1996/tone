@@ -1,13 +1,18 @@
-"""Generate neural-voice mp3 files plus per-letter timing sidecars for the
-Tone notes site.
+"""Generate neural-voice mp3 files plus timing sidecars for the Tone notes site.
 
 Outputs, for every item, into ../content/pronunciation/audio/:
   <slug>.mp3   British English neural speech (rate slowed 10%)
-  <slug>.json  {"text", "tokens": [{"ch", "start", "end"}, ...]}
+  <slug>.json  sidecar consumed by the canvas pitch player
 
-Word-level boundaries come from edge-tts; letters inside a word split its
-time span evenly, so every letter lands on the same horizontal time axis the
-waveform player uses. Spaces become silent gap tokens.
+Sidecar schema (v2 — syllable/word units, not letters):
+  {
+    "text": ..., "mode": "word" | "sentence", "duration": seconds,
+    "units": [{"text", "start", "end", "stress": null|"primary"|"secondary"}]
+  }
+
+Word mode: units are syllables, hand-syllabified in PLANS, sharing each
+edge-tts word span weighted by spelling length. Sentence mode: units are
+words, straight from WordBoundary events, with the nucleus word flagged.
 
 Usage:  python scripts/gen-audio.py
 Proxy:  honors HTTPS_PROXY / HTTP_PROXY environment variables automatically.
@@ -23,67 +28,116 @@ VOICE = "en-GB-SoniaNeural"
 RATE = "-10%"
 TICKS_PER_SECOND = 10_000_000
 
+# (slug, spoken text, mode, plan, tone)
+# word plan:     one entry per spoken word; each word is a list of
+#                (syllable spelling, stress) tuples.
+# sentence plan: list of (word spelling, stress) tuples in spoken order.
+# tone: authored intonation label shown as the player badge (the measured
+# F0 curve remains the visual evidence; TTS terminal glides are too subtle
+# and speaker-specific to classify reliably from heuristics).
 ITEMS = [
-    ("record-noun", "a record"),
-    ("record-verb", "to record"),
-    ("photograph", "photograph"),
-    ("photography", "photography"),
-    ("photographic", "photographic"),
+    (
+        "record-noun",
+        "a record",
+        "word",
+        [[("a", None)], [("re", "primary"), ("cord", None)]],
+        None,
+    ),
+    (
+        "record-verb",
+        "to record",
+        "word",
+        [[("to", None)], [("re", None), ("cord", "primary")]],
+        None,
+    ),
+    (
+        "photograph",
+        "photograph",
+        "word",
+        [[("pho", "primary"), ("to", None), ("graph", None)]],
+        None,
+    ),
+    (
+        "photography",
+        "photography",
+        "word",
+        [[("pho", None), ("tog", "primary"), ("ra", None), ("phy", None)]],
+        None,
+    ),
+    (
+        "photographic",
+        "photographic",
+        "word",
+        [[("pho", "secondary"), ("to", None), ("graph", "primary"), ("ic", None)]],
+        None,
+    ),
+    (
+        "into-falling",
+        "The housing is waterproof.",
+        "sentence",
+        [("The", None), ("housing", None), ("is", None), ("waterproof", "primary")],
+        "falling",
+    ),
+    (
+        "into-rising",
+        "The housing is waterproof?",
+        "sentence",
+        [("The", None), ("housing", None), ("is", None), ("waterproof", "primary")],
+        "rising",
+    ),
+    (
+        "into-fallrise",
+        "It's waterproof, but...",
+        "sentence",
+        [("It's", None), ("waterproof", "primary"), ("but", None)],
+        "fall-rise",
+    ),
 ]
-
-# IPA stress marks pinned to character offsets inside the spoken text.
-#   primary   -> ˈ (the one strong syllable)
-#   secondary -> ˌ (weaker secondary stress, e.g. photographic)
-# a ˈrecord | to reˈcord | ˈphotograph | phoˈtography | ˌphotoˈgraphic
-STRESS: dict[str, dict[int, str]] = {
-    "record-noun": {2: "primary"},
-    "record-verb": {5: "primary"},
-    "photograph": {0: "primary"},
-    "photography": {3: "primary"},
-    "photographic": {0: "secondary", 5: "primary"},
-}
 
 OUT_DIR = pathlib.Path(__file__).resolve().parent.parent / "content" / "pronunciation" / "audio"
 
 
-def build_tokens(text: str, boundaries: list[dict], stress: dict[int, str] | None = None) -> list[dict]:
-    """Split word spans into evenly timed letter tokens with space gaps."""
-    stress = stress or {}
-    tokens = []
-    char_pos = 0
-    for event in boundaries:
-        word = event["text"]
+def word_units(boundary: dict, syllables: list[tuple[str, str | None]]) -> list[dict]:
+    """Split one word's time span into weighted syllable units."""
+    start = boundary["offset"] / TICKS_PER_SECOND
+    end = (boundary["offset"] + boundary["duration"]) / TICKS_PER_SECOND
+    weights = [max(1, len(spelling)) for spelling, _ in syllables]
+    total_weight = sum(weights)
+    units = []
+    cursor = start
+    for i, (spelling, stress) in enumerate(syllables):
+        if i == len(syllables) - 1:
+            unit_end = end  # absorb rounding remainder in the final syllable
+        else:
+            unit_end = cursor + (end - start) * weights[i] / total_weight
+        unit = {"text": spelling, "start": round(cursor, 3), "end": round(unit_end, 3)}
+        if stress:
+            unit["stress"] = stress
+        units.append(unit)
+        cursor = unit_end
+    return units
+
+
+def build_units(mode: str, plan: list, boundaries: list[dict]) -> list[dict]:
+    if mode == "word":
+        units = []
+        for event, syllables in zip(boundaries, plan):
+            units.extend(word_units(event, syllables))
+        return units
+
+    # Sentence mode: one unit per spoken word.
+    units = []
+    for event, (_, stress) in zip(boundaries, plan):
         start = event["offset"] / TICKS_PER_SECOND
         end = (event["offset"] + event["duration"]) / TICKS_PER_SECOND
-
-        # Silent gap before this word becomes a whitespace token.
-        idx = text.find(word, char_pos)
-        if idx > char_pos:
-            gap = text[char_pos:idx]
-            gap_start = tokens[-1]["end"] if tokens else 0.0
-            tokens.append({"ch": gap, "start": round(gap_start, 3), "end": round(start, 3)})
-            char_pos = idx
-
-        letters = list(word)
-        step = (end - start) / len(letters)
-        for i, ch in enumerate(letters):
-            token = {
-                "ch": ch,
-                "start": round(start + i * step, 3),
-                "end": round(start + (i + 1) * step, 3),
-            }
-            if char_pos + i in stress:
-                token["stress"] = stress[char_pos + i]
-            tokens.append(token)
-        char_pos += len(word)
-
-    if char_pos < len(text):
-        gap_start = tokens[-1]["end"] if tokens else 0.0
-        tokens.append({"ch": text[char_pos:], "start": round(gap_start, 3), "end": round(gap_start, 3)})
-    return tokens
+        unit = {"text": event["text"], "start": round(start, 3), "end": round(end, 3)}
+        if stress:
+            unit["stress"] = stress
+        units.append(unit)
+    return units
 
 
-async def generate(slug: str, text: str) -> None:
+async def generate(slug: str, text: str, mode: str, plan: list, tone: str | None) -> None:
     communicate = edge_tts.Communicate(text, VOICE, rate=RATE, boundary="WordBoundary")
     mp3_path = OUT_DIR / f"{slug}.mp3"
     boundaries = []
@@ -96,17 +150,30 @@ async def generate(slug: str, text: str) -> None:
                     {"offset": chunk["offset"], "duration": chunk["duration"], "text": chunk["text"]}
                 )
 
-    tokens = build_tokens(text, boundaries, STRESS.get(slug, {}))
-    manifest = {"text": text, "duration": round(tokens[-1]["end"], 3) if tokens else 0.0, "tokens": tokens}
+    if len(boundaries) != len(plan):
+        raise RuntimeError(
+            f"{slug}: boundary/plan mismatch ({len(boundaries)} spoken words vs plan {len(plan)}): "
+            f"{[b['text'] for b in boundaries]}"
+        )
+
+    units = build_units(mode, plan, boundaries)
+    manifest = {
+        "text": text,
+        "mode": mode,
+        "duration": round(units[-1]["end"], 3) if units else 0.0,
+        "units": units,
+    }
+    if tone:
+        manifest["tone"] = tone
     with open(OUT_DIR / f"{slug}.json", "w", encoding="utf-8") as manifest_file:
         json.dump(manifest, manifest_file, ensure_ascii=False, indent=1)
-    print(f"{slug}: {len(tokens)} tokens, {manifest['duration']}s")
+    print(f"{slug} ({mode}): {len(units)} units, {manifest['duration']}s")
 
 
 async def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for slug, text in ITEMS:
-        await generate(slug, text)
+    for slug, text, mode, plan, tone in ITEMS:
+        await generate(slug, text, mode, plan, tone)
 
 
 if __name__ == "__main__":

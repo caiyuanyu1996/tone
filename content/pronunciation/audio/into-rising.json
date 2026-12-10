@@ -1,0 +1,29 @@
+{
+ "text": "The housing is waterproof?",
+ "mode": "sentence",
+ "duration": 2.008,
+ "units": [
+  {
+   "text": "The",
+   "start": 0.147,
+   "end": 0.231
+  },
+  {
+   "text": "housing",
+   "start": 0.244,
+   "end": 0.856
+  },
+  {
+   "text": "is",
+   "start": 0.869,
+   "end": 1.022
+  },
+  {
+   "text": "waterproof",
+   "start": 1.036,
+   "end": 2.008,
+   "stress": "primary"
+  }
+ ],
+ "tone": "rising"
+}
