@@ -11,7 +11,8 @@
   {
    "text": "where",
    "start": 0.967,
-   "end": 1.133
+   "end": 1.133,
+   "stress": "primary"
   },
   {
    "text": "did",
@@ -26,8 +27,7 @@
   {
    "text": "buy",
    "start": 1.494,
-   "end": 1.758,
-   "stress": "primary"
+   "end": 1.758
   },
   {
    "text": "it",
