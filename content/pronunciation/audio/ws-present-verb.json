@@ -1,0 +1,23 @@
+{
+ "text": "to present",
+ "mode": "word",
+ "duration": 1.078,
+ "units": [
+  {
+   "text": "to",
+   "start": 0.119,
+   "end": 0.258
+  },
+  {
+   "text": "pre",
+   "start": 0.272,
+   "end": 0.617
+  },
+  {
+   "text": "sent",
+   "start": 0.617,
+   "end": 1.078,
+   "stress": "primary"
+  }
+ ]
+}

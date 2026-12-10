@@ -1,0 +1,33 @@
+{
+ "text": "camera housing",
+ "mode": "word",
+ "duration": 1.272,
+ "units": [
+  {
+   "text": "cam",
+   "start": 0.119,
+   "end": 0.328,
+   "stress": "primary"
+  },
+  {
+   "text": "er",
+   "start": 0.328,
+   "end": 0.467
+  },
+  {
+   "text": "a",
+   "start": 0.467,
+   "end": 0.536
+  },
+  {
+   "text": "hous",
+   "start": 0.55,
+   "end": 0.963
+  },
+  {
+   "text": "ing",
+   "start": 0.963,
+   "end": 1.272
+  }
+ ]
+}

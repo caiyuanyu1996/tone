@@ -1,0 +1,39 @@
+{
+ "text": "Sorry, where did you buy it?",
+ "mode": "sentence",
+ "duration": 2.203,
+ "units": [
+  {
+   "text": "Sorry",
+   "start": 0.133,
+   "end": 0.675
+  },
+  {
+   "text": "where",
+   "start": 0.967,
+   "end": 1.133
+  },
+  {
+   "text": "did",
+   "start": 1.147,
+   "end": 1.342
+  },
+  {
+   "text": "you",
+   "start": 1.356,
+   "end": 1.481
+  },
+  {
+   "text": "buy",
+   "start": 1.494,
+   "end": 1.758,
+   "stress": "primary"
+  },
+  {
+   "text": "it",
+   "start": 1.772,
+   "end": 2.203
+  }
+ ],
+ "tone": "rising"
+}

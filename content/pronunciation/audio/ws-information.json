@@ -1,0 +1,28 @@
+{
+ "text": "information",
+ "mode": "word",
+ "duration": 1.175,
+ "units": [
+  {
+   "text": "in",
+   "start": 0.119,
+   "end": 0.311
+  },
+  {
+   "text": "for",
+   "start": 0.311,
+   "end": 0.599
+  },
+  {
+   "text": "ma",
+   "start": 0.599,
+   "end": 0.791,
+   "stress": "primary"
+  },
+  {
+   "text": "tion",
+   "start": 0.791,
+   "end": 1.175
+  }
+ ]
+}

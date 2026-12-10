@@ -1,0 +1,22 @@
+{
+ "text": "he is, he's",
+ "mode": "sentence",
+ "duration": 1.467,
+ "units": [
+  {
+   "text": "he",
+   "start": 0.119,
+   "end": 0.342
+  },
+  {
+   "text": "is",
+   "start": 0.356,
+   "end": 0.731
+  },
+  {
+   "text": "he's",
+   "start": 0.967,
+   "end": 1.467
+  }
+ ]
+}

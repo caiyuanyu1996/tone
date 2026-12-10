@@ -1,0 +1,56 @@
+{
+ "text": "We checked the seals, the port, and the housing.",
+ "mode": "sentence",
+ "duration": 3.439,
+ "units": [
+  {
+   "text": "We",
+   "start": 0.147,
+   "end": 0.3
+  },
+  {
+   "text": "checked",
+   "start": 0.314,
+   "end": 0.689
+  },
+  {
+   "text": "the",
+   "start": 0.703,
+   "end": 0.814
+  },
+  {
+   "text": "seals",
+   "start": 0.828,
+   "end": 1.453,
+   "stress": "primary"
+  },
+  {
+   "text": "the",
+   "start": 1.703,
+   "end": 1.828
+  },
+  {
+   "text": "port",
+   "start": 1.842,
+   "end": 2.356,
+   "stress": "primary"
+  },
+  {
+   "text": "and",
+   "start": 2.578,
+   "end": 2.675
+  },
+  {
+   "text": "the",
+   "start": 2.689,
+   "end": 2.772
+  },
+  {
+   "text": "housing",
+   "start": 2.786,
+   "end": 3.439,
+   "stress": "primary"
+  }
+ ],
+ "tone": "falling"
+}

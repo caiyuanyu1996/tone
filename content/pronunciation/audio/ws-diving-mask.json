@@ -1,0 +1,23 @@
+{
+ "text": "diving mask",
+ "mode": "word",
+ "duration": 1.244,
+ "units": [
+  {
+   "text": "div",
+   "start": 0.119,
+   "end": 0.356,
+   "stress": "primary"
+  },
+  {
+   "text": "ing",
+   "start": 0.356,
+   "end": 0.592
+  },
+  {
+   "text": "mask",
+   "start": 0.606,
+   "end": 1.244
+  }
+ ]
+}

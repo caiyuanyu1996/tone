@@ -1,0 +1,23 @@
+{
+ "text": "an object",
+ "mode": "word",
+ "duration": 1.157,
+ "units": [
+  {
+   "text": "an",
+   "start": 0.101,
+   "end": 0.351
+  },
+  {
+   "text": "ob",
+   "start": 0.365,
+   "end": 0.629,
+   "stress": "primary"
+  },
+  {
+   "text": "ject",
+   "start": 0.629,
+   "end": 1.157
+  }
+ ]
+}

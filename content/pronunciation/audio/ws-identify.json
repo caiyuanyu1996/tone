@@ -1,0 +1,28 @@
+{
+ "text": "identify",
+ "mode": "word",
+ "duration": 1.217,
+ "units": [
+  {
+   "text": "i",
+   "start": 0.147,
+   "end": 0.281,
+   "stress": "primary"
+  },
+  {
+   "text": "den",
+   "start": 0.281,
+   "end": 0.682
+  },
+  {
+   "text": "ti",
+   "start": 0.682,
+   "end": 0.949
+  },
+  {
+   "text": "fy",
+   "start": 0.949,
+   "end": 1.217
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "text": "scientific",
+ "mode": "word",
+ "duration": 1.314,
+ "units": [
+  {
+   "text": "sci",
+   "start": 0.119,
+   "end": 0.478,
+   "stress": "secondary"
+  },
+  {
+   "text": "en",
+   "start": 0.478,
+   "end": 0.717
+  },
+  {
+   "text": "ti",
+   "start": 0.717,
+   "end": 0.956,
+   "stress": "primary"
+  },
+  {
+   "text": "fic",
+   "start": 0.956,
+   "end": 1.314
+  }
+ ]
+}

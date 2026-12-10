@@ -1,0 +1,23 @@
+{
+ "text": "a black bird",
+ "mode": "word",
+ "duration": 1.175,
+ "units": [
+  {
+   "text": "a",
+   "start": 0.119,
+   "end": 0.244
+  },
+  {
+   "text": "black",
+   "start": 0.258,
+   "end": 0.619
+  },
+  {
+   "text": "bird",
+   "start": 0.633,
+   "end": 1.175,
+   "stress": "primary"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "text": "a green house",
+ "mode": "word",
+ "duration": 1.258,
+ "units": [
+  {
+   "text": "a",
+   "start": 0.133,
+   "end": 0.244
+  },
+  {
+   "text": "green",
+   "start": 0.258,
+   "end": 0.619
+  },
+  {
+   "text": "house",
+   "start": 0.633,
+   "end": 1.258,
+   "stress": "primary"
+  }
+ ]
+}

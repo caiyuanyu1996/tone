@@ -1,0 +1,18 @@
+{
+ "text": "I agree",
+ "mode": "sentence",
+ "duration": 0.967,
+ "units": [
+  {
+   "text": "I",
+   "start": 0.147,
+   "end": 0.314
+  },
+  {
+   "text": "agree",
+   "start": 0.328,
+   "end": 0.967,
+   "stress": "primary"
+  }
+ ]
+}

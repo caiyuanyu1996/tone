@@ -1,0 +1,18 @@
+{
+ "text": "blackbird",
+ "mode": "word",
+ "duration": 1.074,
+ "units": [
+  {
+   "text": "black",
+   "start": 0.101,
+   "end": 0.641,
+   "stress": "primary"
+  },
+  {
+   "text": "bird",
+   "start": 0.641,
+   "end": 1.074
+  }
+ ]
+}

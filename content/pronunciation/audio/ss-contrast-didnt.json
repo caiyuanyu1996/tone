@@ -1,0 +1,28 @@
+{
+ "text": "I didn't say that.",
+ "mode": "sentence",
+ "duration": 1.494,
+ "units": [
+  {
+   "text": "I",
+   "start": 0.147,
+   "end": 0.244
+  },
+  {
+   "text": "didn't",
+   "start": 0.258,
+   "end": 0.675,
+   "stress": "primary"
+  },
+  {
+   "text": "say",
+   "start": 0.689,
+   "end": 0.967
+  },
+  {
+   "text": "that",
+   "start": 0.981,
+   "end": 1.494
+  }
+ ]
+}

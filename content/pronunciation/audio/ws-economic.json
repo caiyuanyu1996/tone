@@ -1,0 +1,29 @@
+{
+ "text": "economic",
+ "mode": "word",
+ "duration": 1.092,
+ "units": [
+  {
+   "text": "e",
+   "start": 0.119,
+   "end": 0.241,
+   "stress": "secondary"
+  },
+  {
+   "text": "co",
+   "start": 0.241,
+   "end": 0.484
+  },
+  {
+   "text": "nom",
+   "start": 0.484,
+   "end": 0.849,
+   "stress": "primary"
+  },
+  {
+   "text": "ic",
+   "start": 0.849,
+   "end": 1.092
+  }
+ ]
+}

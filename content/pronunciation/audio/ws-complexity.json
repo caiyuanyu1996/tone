@@ -1,0 +1,28 @@
+{
+ "text": "complexity",
+ "mode": "word",
+ "duration": 1.199,
+ "units": [
+  {
+   "text": "com",
+   "start": 0.101,
+   "end": 0.431
+  },
+  {
+   "text": "plex",
+   "start": 0.431,
+   "end": 0.869,
+   "stress": "primary"
+  },
+  {
+   "text": "i",
+   "start": 0.869,
+   "end": 0.979
+  },
+  {
+   "text": "ty",
+   "start": 0.979,
+   "end": 1.199
+  }
+ ]
+}

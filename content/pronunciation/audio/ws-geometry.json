@@ -1,0 +1,28 @@
+{
+ "text": "geometry",
+ "mode": "word",
+ "duration": 1.033,
+ "units": [
+  {
+   "text": "ge",
+   "start": 0.103,
+   "end": 0.335
+  },
+  {
+   "text": "om",
+   "start": 0.335,
+   "end": 0.568,
+   "stress": "primary"
+  },
+  {
+   "text": "e",
+   "start": 0.568,
+   "end": 0.684
+  },
+  {
+   "text": "try",
+   "start": 0.684,
+   "end": 1.033
+  }
+ ]
+}

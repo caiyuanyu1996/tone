@@ -1,0 +1,23 @@
+{
+ "text": "turn it off",
+ "mode": "sentence",
+ "duration": 1.115,
+ "units": [
+  {
+   "text": "turn",
+   "start": 0.101,
+   "end": 0.435
+  },
+  {
+   "text": "it",
+   "start": 0.449,
+   "end": 0.629
+  },
+  {
+   "text": "off",
+   "start": 0.643,
+   "end": 1.115,
+   "stress": "primary"
+  }
+ ]
+}

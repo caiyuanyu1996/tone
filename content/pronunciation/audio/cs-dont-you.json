@@ -1,0 +1,18 @@
+{
+ "text": "don't you",
+ "mode": "sentence",
+ "duration": 0.869,
+ "units": [
+  {
+   "text": "don't",
+   "start": 0.119,
+   "end": 0.481,
+   "stress": "primary"
+  },
+  {
+   "text": "you",
+   "start": 0.494,
+   "end": 0.869
+  }
+ ]
+}

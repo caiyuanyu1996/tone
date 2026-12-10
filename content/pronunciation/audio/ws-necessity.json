@@ -1,0 +1,28 @@
+{
+ "text": "necessity",
+ "mode": "word",
+ "duration": 1.144,
+ "units": [
+  {
+   "text": "ne",
+   "start": 0.103,
+   "end": 0.334
+  },
+  {
+   "text": "ces",
+   "start": 0.334,
+   "end": 0.681,
+   "stress": "primary"
+  },
+  {
+   "text": "si",
+   "start": 0.681,
+   "end": 0.913
+  },
+  {
+   "text": "ty",
+   "start": 0.913,
+   "end": 1.144
+  }
+ ]
+}

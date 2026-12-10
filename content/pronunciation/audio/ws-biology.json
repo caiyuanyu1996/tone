@@ -1,0 +1,28 @@
+{
+ "text": "biology",
+ "mode": "word",
+ "duration": 1.018,
+ "units": [
+  {
+   "text": "bi",
+   "start": 0.101,
+   "end": 0.363
+  },
+  {
+   "text": "ol",
+   "start": 0.363,
+   "end": 0.625,
+   "stress": "primary"
+  },
+  {
+   "text": "o",
+   "start": 0.625,
+   "end": 0.756
+  },
+  {
+   "text": "gy",
+   "start": 0.756,
+   "end": 1.018
+  }
+ ]
+}

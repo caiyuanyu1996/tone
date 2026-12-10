@@ -1,0 +1,23 @@
+{
+ "text": "to export",
+ "mode": "word",
+ "duration": 1.185,
+ "units": [
+  {
+   "text": "to",
+   "start": 0.101,
+   "end": 0.31
+  },
+  {
+   "text": "ex",
+   "start": 0.324,
+   "end": 0.611
+  },
+  {
+   "text": "port",
+   "start": 0.611,
+   "end": 1.185,
+   "stress": "primary"
+  }
+ ]
+}

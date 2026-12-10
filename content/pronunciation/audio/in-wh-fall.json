@@ -1,0 +1,34 @@
+{
+ "text": "Where did you buy it?",
+ "mode": "sentence",
+ "duration": 1.453,
+ "units": [
+  {
+   "text": "Where",
+   "start": 0.119,
+   "end": 0.342
+  },
+  {
+   "text": "did",
+   "start": 0.356,
+   "end": 0.55
+  },
+  {
+   "text": "you",
+   "start": 0.564,
+   "end": 0.689
+  },
+  {
+   "text": "buy",
+   "start": 0.703,
+   "end": 0.981,
+   "stress": "primary"
+  },
+  {
+   "text": "it",
+   "start": 0.994,
+   "end": 1.453
+  }
+ ],
+ "tone": "falling"
+}

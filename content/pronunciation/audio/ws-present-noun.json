@@ -1,0 +1,23 @@
+{
+ "text": "a present",
+ "mode": "word",
+ "duration": 1.064,
+ "units": [
+  {
+   "text": "a",
+   "start": 0.119,
+   "end": 0.258
+  },
+  {
+   "text": "pre",
+   "start": 0.272,
+   "end": 0.611,
+   "stress": "primary"
+  },
+  {
+   "text": "sent",
+   "start": 0.611,
+   "end": 1.064
+  }
+ ]
+}

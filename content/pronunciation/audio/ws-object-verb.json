@@ -1,0 +1,23 @@
+{
+ "text": "to object",
+ "mode": "word",
+ "duration": 1.115,
+ "units": [
+  {
+   "text": "to",
+   "start": 0.101,
+   "end": 0.338
+  },
+  {
+   "text": "ob",
+   "start": 0.351,
+   "end": 0.606
+  },
+  {
+   "text": "ject",
+   "start": 0.606,
+   "end": 1.115,
+   "stress": "primary"
+  }
+ ]
+}

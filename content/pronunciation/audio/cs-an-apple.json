@@ -1,0 +1,18 @@
+{
+ "text": "an apple",
+ "mode": "sentence",
+ "duration": 0.963,
+ "units": [
+  {
+   "text": "an",
+   "start": 0.101,
+   "end": 0.338
+  },
+  {
+   "text": "apple",
+   "start": 0.351,
+   "end": 0.963,
+   "stress": "primary"
+  }
+ ]
+}

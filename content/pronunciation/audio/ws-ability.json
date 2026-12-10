@@ -1,0 +1,28 @@
+{
+ "text": "ability",
+ "mode": "word",
+ "duration": 0.967,
+ "units": [
+  {
+   "text": "a",
+   "start": 0.119,
+   "end": 0.24
+  },
+  {
+   "text": "bil",
+   "start": 0.24,
+   "end": 0.604,
+   "stress": "primary"
+  },
+  {
+   "text": "i",
+   "start": 0.604,
+   "end": 0.725
+  },
+  {
+   "text": "ty",
+   "start": 0.725,
+   "end": 0.967
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "text": "necessary",
+ "mode": "word",
+ "duration": 1.078,
+ "units": [
+  {
+   "text": "nec",
+   "start": 0.119,
+   "end": 0.439,
+   "stress": "primary"
+  },
+  {
+   "text": "es",
+   "start": 0.439,
+   "end": 0.652
+  },
+  {
+   "text": "sa",
+   "start": 0.652,
+   "end": 0.865
+  },
+  {
+   "text": "ry",
+   "start": 0.865,
+   "end": 1.078
+  }
+ ]
+}

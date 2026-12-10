@@ -1,0 +1,18 @@
+{
+ "text": "would you",
+ "mode": "sentence",
+ "duration": 0.842,
+ "units": [
+  {
+   "text": "would",
+   "start": 0.119,
+   "end": 0.397,
+   "stress": "primary"
+  },
+  {
+   "text": "you",
+   "start": 0.411,
+   "end": 0.842
+  }
+ ]
+}

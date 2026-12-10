@@ -1,0 +1,23 @@
+{
+ "text": "decision",
+ "mode": "word",
+ "duration": 0.949,
+ "units": [
+  {
+   "text": "de",
+   "start": 0.101,
+   "end": 0.313
+  },
+  {
+   "text": "ci",
+   "start": 0.313,
+   "end": 0.525,
+   "stress": "primary"
+  },
+  {
+   "text": "sion",
+   "start": 0.525,
+   "end": 0.949
+  }
+ ]
+}

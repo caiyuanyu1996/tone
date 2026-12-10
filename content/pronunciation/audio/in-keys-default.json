@@ -1,0 +1,29 @@
+{
+ "text": "I lost my keys.",
+ "mode": "sentence",
+ "duration": 1.439,
+ "units": [
+  {
+   "text": "I",
+   "start": 0.133,
+   "end": 0.231
+  },
+  {
+   "text": "lost",
+   "start": 0.244,
+   "end": 0.633
+  },
+  {
+   "text": "my",
+   "start": 0.647,
+   "end": 0.8
+  },
+  {
+   "text": "keys",
+   "start": 0.814,
+   "end": 1.439,
+   "stress": "primary"
+  }
+ ],
+ "tone": "falling"
+}

@@ -1,0 +1,23 @@
+{
+ "text": "comfortable",
+ "mode": "word",
+ "duration": 1.036,
+ "units": [
+  {
+   "text": "comf",
+   "start": 0.106,
+   "end": 0.519,
+   "stress": "primary"
+  },
+  {
+   "text": "ta",
+   "start": 0.519,
+   "end": 0.726
+  },
+  {
+   "text": "ble",
+   "start": 0.726,
+   "end": 1.036
+  }
+ ]
+}

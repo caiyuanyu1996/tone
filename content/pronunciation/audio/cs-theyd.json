@@ -1,0 +1,22 @@
+{
+ "text": "they would, they'd",
+ "mode": "sentence",
+ "duration": 1.587,
+ "units": [
+  {
+   "text": "they",
+   "start": 0.101,
+   "end": 0.379
+  },
+  {
+   "text": "would",
+   "start": 0.393,
+   "end": 0.768
+  },
+  {
+   "text": "they'd",
+   "start": 1.004,
+   "end": 1.587
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "text": "go out",
+ "mode": "sentence",
+ "duration": 0.921,
+ "units": [
+  {
+   "text": "go",
+   "start": 0.101,
+   "end": 0.393
+  },
+  {
+   "text": "out",
+   "start": 0.407,
+   "end": 0.921,
+   "stress": "primary"
+  }
+ ]
+}

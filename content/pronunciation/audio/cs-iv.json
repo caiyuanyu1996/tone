@@ -1,0 +1,22 @@
+{
+ "text": "I have, I've",
+ "mode": "sentence",
+ "duration": 1.476,
+ "units": [
+  {
+   "text": "I",
+   "start": 0.101,
+   "end": 0.31
+  },
+  {
+   "text": "have",
+   "start": 0.324,
+   "end": 0.768
+  },
+  {
+   "text": "I've",
+   "start": 0.976,
+   "end": 1.476
+  }
+ ]
+}

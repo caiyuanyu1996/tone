@@ -1,0 +1,28 @@
+{
+ "text": "They can do it.",
+ "mode": "sentence",
+ "duration": 1.189,
+ "units": [
+  {
+   "text": "They",
+   "start": 0.133,
+   "end": 0.272
+  },
+  {
+   "text": "can",
+   "start": 0.286,
+   "end": 0.522
+  },
+  {
+   "text": "do",
+   "start": 0.536,
+   "end": 0.772,
+   "stress": "primary"
+  },
+  {
+   "text": "it",
+   "start": 0.786,
+   "end": 1.189
+  }
+ ]
+}

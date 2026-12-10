@@ -1,0 +1,18 @@
+{
+ "text": "must be",
+ "mode": "sentence",
+ "duration": 0.964,
+ "units": [
+  {
+   "text": "must",
+   "start": 0.103,
+   "end": 0.575,
+   "stress": "primary"
+  },
+  {
+   "text": "be",
+   "start": 0.589,
+   "end": 0.964
+  }
+ ]
+}

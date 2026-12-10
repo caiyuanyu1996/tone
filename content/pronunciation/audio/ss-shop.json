@@ -1,0 +1,45 @@
+{
+ "text": "I want to go to the shop.",
+ "mode": "sentence",
+ "duration": 1.744,
+ "units": [
+  {
+   "text": "I",
+   "start": 0.147,
+   "end": 0.258
+  },
+  {
+   "text": "want",
+   "start": 0.272,
+   "end": 0.55,
+   "stress": "primary"
+  },
+  {
+   "text": "to",
+   "start": 0.564,
+   "end": 0.661
+  },
+  {
+   "text": "go",
+   "start": 0.675,
+   "end": 0.883,
+   "stress": "primary"
+  },
+  {
+   "text": "to",
+   "start": 0.897,
+   "end": 1.022
+  },
+  {
+   "text": "the",
+   "start": 1.036,
+   "end": 1.147
+  },
+  {
+   "text": "shop",
+   "start": 1.161,
+   "end": 1.744,
+   "stress": "primary"
+  }
+ ]
+}

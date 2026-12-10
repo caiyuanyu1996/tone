@@ -1,0 +1,23 @@
+{
+ "text": "to increase",
+ "mode": "word",
+ "duration": 1.144,
+ "units": [
+  {
+   "text": "to",
+   "start": 0.103,
+   "end": 0.311
+  },
+  {
+   "text": "in",
+   "start": 0.325,
+   "end": 0.53
+  },
+  {
+   "text": "crease",
+   "start": 0.53,
+   "end": 1.144,
+   "stress": "primary"
+  }
+ ]
+}

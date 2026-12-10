@@ -1,0 +1,23 @@
+{
+ "text": "an increase",
+ "mode": "word",
+ "duration": 1.147,
+ "units": [
+  {
+   "text": "an",
+   "start": 0.119,
+   "end": 0.286
+  },
+  {
+   "text": "in",
+   "start": 0.3,
+   "end": 0.512,
+   "stress": "primary"
+  },
+  {
+   "text": "crease",
+   "start": 0.512,
+   "end": 1.147
+  }
+ ]
+}

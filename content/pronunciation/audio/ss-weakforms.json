@@ -1,0 +1,51 @@
+{
+ "text": "I can have fish and chips for lunch.",
+ "mode": "sentence",
+ "duration": 2.356,
+ "units": [
+  {
+   "text": "I",
+   "start": 0.147,
+   "end": 0.258
+  },
+  {
+   "text": "can",
+   "start": 0.272,
+   "end": 0.453
+  },
+  {
+   "text": "have",
+   "start": 0.467,
+   "end": 0.703,
+   "stress": "primary"
+  },
+  {
+   "text": "fish",
+   "start": 0.717,
+   "end": 1.036,
+   "stress": "primary"
+  },
+  {
+   "text": "and",
+   "start": 1.05,
+   "end": 1.175
+  },
+  {
+   "text": "chips",
+   "start": 1.189,
+   "end": 1.606,
+   "stress": "primary"
+  },
+  {
+   "text": "for",
+   "start": 1.619,
+   "end": 1.731
+  },
+  {
+   "text": "lunch",
+   "start": 1.744,
+   "end": 2.356,
+   "stress": "primary"
+  }
+ ]
+}

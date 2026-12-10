@@ -1,0 +1,23 @@
+{
+ "text": "organise",
+ "mode": "word",
+ "duration": 1.074,
+ "units": [
+  {
+   "text": "or",
+   "start": 0.101,
+   "end": 0.344,
+   "stress": "primary"
+  },
+  {
+   "text": "gan",
+   "start": 0.344,
+   "end": 0.709
+  },
+  {
+   "text": "ise",
+   "start": 0.709,
+   "end": 1.074
+  }
+ ]
+}

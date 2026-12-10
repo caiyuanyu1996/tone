@@ -1,0 +1,18 @@
+{
+ "text": "pick up",
+ "mode": "sentence",
+ "duration": 0.936,
+ "units": [
+  {
+   "text": "pick",
+   "start": 0.103,
+   "end": 0.436
+  },
+  {
+   "text": "up",
+   "start": 0.45,
+   "end": 0.936,
+   "stress": "primary"
+  }
+ ]
+}
