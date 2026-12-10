@@ -38,6 +38,30 @@ const CLARITY = 0.3
 const MAX_FILL_GAP = 12 // ~190 ms: consonant closures bridged, longer pauses stay open
 const TOP_PAD = 10
 const RAIL_H = 18 // bottom strip reserved for syllable number ticks
+// One shared semitone window for every clip, calibrated across the whole
+// corpus so contours can be compared visually instead of each curve being
+// stretched to its own min/max. Values are st relative to the clip median.
+const AXIS_ST_MIN = -11
+const AXIS_ST_MAX = 11
+const WARN_COLOR = "#e5484d"
+
+interface UnitStats {
+  start: number
+  end: number
+  head: number
+  tail: number
+  peak: number
+  valley: number
+  delta: number
+  stress?: "primary" | "secondary"
+}
+
+interface GlideNote {
+  t: number
+  st: number
+  text: string
+  warn: boolean
+}
 
 let sharedCtx: AudioContext | null = null
 const players: WavePlayer[] = []
@@ -201,8 +225,9 @@ class WavePlayer {
 
   envelope: number[] = []
   pitch: PitchPoint[] = []
-  pitchMin = 0
-  pitchMax = 0
+  unitStats: UnitStats[] = []
+  glideNotes: GlideNote[] = []
+  nucBand: { start: number; end: number } | null = null
   raf = 0
   source: MediaElementAudioSourceNode | null = null
   wired = false
@@ -371,23 +396,98 @@ class WavePlayer {
       const channel = decoded.getChannelData(0)
       this.envelope = this.computeEnvelope(channel, Math.floor(this.canvas.getBoundingClientRect().width / 8))
       this.pitch = trackPitch(channel, decoded.sampleRate)
-      const voicedSt = this.pitch.map((p) => p.st).filter(Number.isFinite)
-      if (voicedSt.length) {
-        this.pitchMin = Math.min(...voicedSt) - 1.5
-        this.pitchMax = Math.max(...voicedSt) + 1.5
-      }
-      if (this.manifest?.tone) {
-        const labels: Record<NonNullable<TimingManifest["tone"]>, string> = {
-          falling: "Falling ↘",
-          rising: "Rising ↗",
-          "fall-rise": "Fall-rise ↘↗",
+      if (this.manifest) {
+        this.unitStats = this.measureUnits()
+        if (this.manifest.tone) {
+          const labels: Record<NonNullable<TimingManifest["tone"]>, string> = {
+            falling: "Falling ↘",
+            rising: "Rising ↗",
+            "fall-rise": "Fall-rise ↘↗",
+          }
+          this.toneBadge.textContent = labels[this.manifest.tone]
+          this.toneBadge.hidden = false
+          this.buildGlideNotes()
         }
-        this.toneBadge.textContent = labels[this.manifest.tone]
-        this.toneBadge.hidden = false
       }
       this.draw()
     } catch (error) {
       console.warn("pitch analysis failed", error)
+    }
+  }
+
+  // Per-unit measured pitch landmarks (semitones vs clip median). The head and
+  // tail average three voiced frames so a single jittery frame cannot flip the
+  // sign of a teaching annotation.
+  private measureUnits(): UnitStats[] {
+    const avg = (arr: PitchPoint[]) => arr.reduce((s, p) => s + p.st, 0) / Math.max(1, arr.length)
+    return (this.manifest?.units ?? []).map((u) => {
+      const frames = this.pitch.filter((p) => Number.isFinite(p.st) && p.t >= u.start && p.t <= u.end)
+      const head = avg(frames.slice(0, 3))
+      const tail = avg(frames.slice(-3))
+      return {
+        start: u.start,
+        end: u.end,
+        stress: u.stress,
+        head,
+        tail,
+        peak: Math.max(...frames.map((p) => p.st)),
+        valley: Math.min(...frames.map((p) => p.st)),
+        delta: tail - head,
+      }
+    })
+  }
+
+  private frameAt(target: number, nearest: "peak" | "valley" | "head" | "tail", stat: UnitStats): PitchPoint {
+    const frames = this.pitch.filter((p) => Number.isFinite(p.st) && p.t >= stat.start && p.t <= stat.end)
+    if (frames.length === 0) return { t: target, st: 0 }
+    if (nearest === "peak") return frames.reduce((a, b) => (b.st > a.st ? b : a))
+    if (nearest === "valley") return frames.reduce((a, b) => (b.st < a.st ? b : a))
+    if (nearest === "head") return frames[0]
+    return frames[frames.length - 1]
+  }
+
+  // Hand-authored tone stays the label; the measured F0 numbers are visual
+  // evidence plus a QC guard. TTS yes/no rises often land inside the nucleus
+  // (head -> peak) rather than at its endpoint, so each contour has its own
+  // rule instead of one naive "end goes up" heuristic.
+  private buildGlideNotes() {
+    const tone = this.manifest?.tone
+    const stats = this.unitStats
+    if (!tone || stats.length === 0) return
+    let nucIdx = stats.findIndex((u) => u.stress === "primary")
+    if (nucIdx === -1) nucIdx = stats.length - 1
+    const nuc = stats[nucIdx]
+    this.nucBand = { start: nuc.start, end: nuc.end }
+    const fmt = (v: number) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)} st`
+    const notes: GlideNote[] = []
+
+    if (tone === "falling") {
+      const ok = nuc.delta <= -3
+      const f = this.frameAt(0, "tail", nuc)
+      notes.push({ t: f.t, st: f.st, text: `↘ ${fmt(nuc.delta)}`, warn: !ok })
+    } else if (tone === "rising") {
+      const peakRise = nuc.peak - nuc.head
+      const ok = peakRise >= 3.5 && nuc.delta >= -3.5
+      const f = this.frameAt(0, "peak", nuc)
+      notes.push({ t: f.t, st: f.st, text: `↗ ${fmt(peakRise)}`, warn: !ok })
+    } else {
+      const fallOk = nuc.delta <= -4
+      const valleyFrame = this.frameAt(0, "valley", nuc)
+      notes.push({ t: valleyFrame.t, st: valleyFrame.st, text: `↘ ${fmt(nuc.delta)}`, warn: !fallOk })
+      const later = stats.slice(nucIdx + 1)
+      const rebound = later.length
+        ? later.reduce((best, u) => (u.head > best.head ? u : best), later[0])
+        : null
+      if (rebound) {
+        const lift = rebound.head - nuc.valley
+        const riseOk = lift >= 4
+        const f = this.frameAt(0, "head", rebound)
+        notes.push({ t: f.t, st: f.st, text: `↗ ${fmt(lift)}`, warn: !riseOk })
+      }
+    }
+    this.glideNotes = notes
+    if (notes.some((n) => n.warn)) {
+      console.warn(`tone QC mismatch on ${this.audio.currentSrc}: authored "${tone}" disagrees with measured F0`, notes)
     }
   }
 
@@ -451,7 +551,7 @@ class WavePlayer {
 
   private pitchYAt(t: number): number | null {
     const rect = this.canvas.getBoundingClientRect()
-    const span = Math.max(0.1, this.pitchMax - this.pitchMin)
+    const span = AXIS_ST_MAX - AXIS_ST_MIN
     const plotH = rect.height - RAIL_H - TOP_PAD
     for (let i = 1; i < this.pitch.length; i++) {
       const a = this.pitch[i - 1]
@@ -460,7 +560,8 @@ class WavePlayer {
         if (!Number.isFinite(a.st) || !Number.isFinite(b.st)) return null
         const ratio = (t - a.t) / Math.max(0.0001, b.t - a.t)
         const st = a.st + (b.st - a.st) * ratio
-        return TOP_PAD + (1 - (st - this.pitchMin) / span) * plotH
+        const y = TOP_PAD + (1 - (st - AXIS_ST_MIN) / span) * plotH
+        return Math.max(TOP_PAD + 2, Math.min(rect.height - RAIL_H - 2, y))
       }
     }
     return null
@@ -563,13 +664,26 @@ class WavePlayer {
       ctx.restore()
     }
 
-    // Pitch contour as a glowing semitone curve. Measured frames are solid;
-    // frames bridged across consonant closures are dashed. Long unvoiced
-    // pauses get a faint dotted hint so the eye keeps its place.
+    // Nucleus band: shade the thought group's last stressed syllable so the
+    // measured glide annotation and the curve region it describes stay tied.
+    if (this.nucBand && duration) {
+      ctx.save()
+      ctx.fillStyle = tertiary
+      ctx.globalAlpha = 0.08
+      ctx.fillRect(xFor(this.nucBand.start), TOP_PAD, xFor(this.nucBand.end) - xFor(this.nucBand.start), plotBottom - TOP_PAD)
+      ctx.restore()
+    }
+
+    // Pitch contour as a glowing semitone curve on one shared axis. Measured
+    // frames are solid; frames bridged across consonant closures are dashed.
+    // Long unvoiced pauses get a faint dotted hint so the eye keeps its place.
     if (duration && pitch.some((p) => Number.isFinite(p.st))) {
-      const span = Math.max(0.1, this.pitchMax - this.pitchMin)
+      const span = AXIS_ST_MAX - AXIS_ST_MIN
       const plotH = plotBottom - TOP_PAD
-      const yFor = (st: number) => TOP_PAD + (1 - (st - this.pitchMin) / span) * plotH
+      const yFor = (st: number) => {
+        const y = TOP_PAD + (1 - (st - AXIS_ST_MIN) / span) * plotH
+        return Math.max(TOP_PAD + 2, Math.min(plotBottom - 2, y))
+      }
       const xy = pitch.map((p) => ({ x: xFor(p.t), y: Number.isFinite(p.st) ? yFor(p.st) : NaN, p }))
 
       const strokeRun = (pts: typeof xy, dashed: boolean) => {
@@ -638,6 +752,32 @@ class WavePlayer {
         run.push(q)
       }
       flush()
+
+      // Measured glide chips. Green numbers agree with the authored tone
+      // badge; a red chip means the F0 evidence disagrees — the QC canary
+      // for batch-generated sentences.
+      ctx.save()
+      ctx.textAlign = "center"
+      ctx.textBaseline = "middle"
+      ctx.font = "700 10px ui-monospace, monospace"
+      for (const note of this.glideNotes) {
+        const nx = Math.max(34, Math.min(width - 34, xFor(note.t)))
+        const ny = Math.max(TOP_PAD + 9, Math.min(plotBottom - 4, yFor(note.st) - 11))
+        const w = ctx.measureText(note.text).width + 10
+        ctx.globalAlpha = 0.78
+        ctx.fillStyle = note.warn ? WARN_COLOR : "#11161c"
+        ctx.beginPath()
+        if (typeof ctx.roundRect === "function") {
+          ctx.roundRect(nx - w / 2, ny - 8, w, 16, 8)
+        } else {
+          ctx.rect(nx - w / 2, ny - 8, w, 16)
+        }
+        ctx.fill()
+        ctx.globalAlpha = 1
+        ctx.fillStyle = note.warn ? "#ffffff" : tertiary
+        ctx.fillText(note.text, nx, ny + 0.5)
+      }
+      ctx.restore()
     }
 
     if (duration) {

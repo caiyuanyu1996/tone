@@ -23,7 +23,7 @@ Intonation is the pitch movement on the **last stressed syllable** of a thought 
 - "The housing is waterproof? ↗" — I am checking, or I doubt it.
 - "It's waterproof… ↘↗" — with an implied *but it still fogs*.
 
-Listen for the pitch movement itself — the glowing dot traces the F0 curve, and the badge names the contour measured on each clip:
+Listen for the pitch movement itself — the glowing dot traces the F0 curve. The badge names the contour we are teaching; the shaded band marks the nucleus, and the `st` chip on the curve is the **measured** glide in semitones (green = agrees with the badge, red = check this clip). All three players share one pitch scale, so vertical distance is comparable across clips:
 
 **Falling ↘ — statement, final**
 
