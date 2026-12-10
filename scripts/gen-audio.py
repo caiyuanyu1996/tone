@@ -180,9 +180,9 @@ ITEMS = [
     ("ss-weakforms", "I can have fish and chips for lunch.", "sentence",
      "I can 'have 'fish and 'chips for 'lunch", None),
     # ---- intonation: more contours ----
-    ("in-wh-fall", "Where did you buy it?", "sentence", "Where did you 'buy it", "falling"),
-    ("in-yn-rise", "Did you test it?", "sentence", "Did you 'test it", "rising"),
-    ("in-wh-repeat", "Sorry, where did you buy it?", "sentence", "Sorry where did you 'buy it", "rising"),
+    ("in-wh-fall", "What did you buy?", "sentence", "What did you 'buy", "falling"),
+    ("in-yn-rise", "Is it waterproof?", "sentence", "Is it 'waterproof", "rising"),
+    ("in-wh-repeat", "Sorry, where did you buy it?", "sentence", "Sorry 'where did you buy it", "rising"),
     ("in-list", "We checked the seals, the port, and the housing.", "sentence",
      "We checked the 'seals the 'port and the 'housing", "falling"),
     ("in-keys-default", "I lost my keys.", "sentence", "I lost my 'keys", "falling"),

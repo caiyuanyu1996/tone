@@ -39,13 +39,13 @@ Listen for the pitch movement itself — the glowing dot traces the F0 curve. Th
 
 ## Questions
 
-- **Wh-questions** normally fall: "Where did you **buy** it? ↘"
-- **Yes/no questions** normally rise: "Did you **test** it? ↗"
-- A wh-question with a rise is a **repeat request** — "Sorry, where did you buy it? ↗"
+- **Wh-questions** normally fall: "What did you **buy**? ↘"
+- **Yes/no questions** normally rise: "Is it **waterproof**? ↗"
+- A wh-question with a rise is a **repeat request** — the high glide lands on the wh-word itself: "Sorry, **where** did you buy it? ↗"
 
-<audio data-wave controls preload="none" src="audio/in-wh-fall.mp3">Where did you buy it? — falling</audio>
+<audio data-wave controls preload="none" src="audio/in-wh-fall.mp3">What did you buy? — falling</audio>
 
-<audio data-wave controls preload="none" src="audio/in-yn-rise.mp3">Did you test it? — rising</audio>
+<audio data-wave controls preload="none" src="audio/in-yn-rise.mp3">Is it waterproof? — rising</audio>
 
 <audio data-wave controls preload="none" src="audio/in-wh-repeat.mp3">Sorry, where did you buy it? — rising repeat</audio>
 
