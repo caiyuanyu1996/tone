@@ -1,19 +1,19 @@
 ---
-title: English Notes
+title: Tone Notes
 publish: true
-date: 2026-12-08
+date: 2026-12-10
 ---
 
-Three layers decide whether a sentence is **correct**, **guessable**, and **natural**. Grammar and pronunciation live here; vocabulary has its own dedicated site.
+English is a **stress-timed** language. Some syllables are long and clear; the rest are squeezed, weakened, or joined. Get the sound layer right and a listener will understand you even with imperfect vowels — this site covers that layer, for both **listening and speaking**: word stress, sentence rhythm, intonation, and connected speech. Grammar and vocabulary each have their own dedicated site.
 
 ## Start here
 
-- [[grammar/index|Grammar]] — tense, articles, agreement: the rules that break sentences
-- [[pronunciation/index|Pronunciation]] — stress, intonation, connected speech
-- [Word Notes](https://word.caiyuanyu.cc/) — prefixes, roots, suffixes and one page per word, on a dedicated vocabulary site
+- [[pronunciation/index|Pronunciation]] — stress, rhythm, intonation and connected speech, with a built-in order of work
+- [English Notes](https://en.caiyuanyu.cc/) — grammar: tense, articles and agreement
+- [Word Notes](https://word.caiyuanyu.cc/) — prefixes, roots, suffixes and one page per word
 
 ## How to use this site
 
-Each section has a map of contents. Notes link to each other, so you can follow a thread from a rule to the sound it produces — for example from [[tenses-overview|tense forms]] to [[sentence-stress|where the stress falls]] when you actually say the sentence.
+Work in the order the sounds actually stack: **word stress** first (a wrong beat is the error listeners notice most), then **sentence stress**, then **intonation**, and **connected speech** last. Notes link to each other, so you can follow a thread from one sound to the next.
 
 Everything here is written as a working note, not a textbook chapter: short rules, contrast tables, and the mistakes that keep coming back.

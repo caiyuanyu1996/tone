@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
 configuration:
-  pageTitle: English Notes
+  pageTitle: Tone Notes
   pageTitleSuffix: ""
   enableSPA: true
   enablePopovers: true
@@ -8,7 +8,7 @@ configuration:
   analytics:
     provider: plausible
   locale: en-US
-  baseUrl: en.caiyuanyu.cc
+  baseUrl: tone.caiyuanyu.cc
   ignorePatterns:
     - private
     - templates
@@ -124,7 +124,7 @@ plugins:
     layout:
       position: left
       priority: 50
-  - source: "./quartz/plugins/graph"
+  - source: "@quartz-community/graph"
     enabled: true
     options:
       localGraph:
@@ -133,12 +133,14 @@ plugins:
         repelForce: 1.3
         linkDistance: 70
         zoom: true
+        showTags: false
       globalGraph:
         depth: -1
         scale: 0.9
         repelForce: 1.1
         linkDistance: 55
         zoom: true
+        showTags: false
     layout:
       position: right
       priority: 10
@@ -207,6 +209,7 @@ plugins:
       links:
         "博客": https://caiyuanyu.cc
         "GitHub": https://github.com/caiyuanyu1996
+        "English Notes": https://en.caiyuanyu.cc
         "Word Notes": https://word.caiyuanyu.cc
     layout:
       position: footer
