@@ -43,6 +43,12 @@ Listen for the pitch movement itself — the glowing dot traces the F0 curve. Th
 - **Yes/no questions** normally rise: "Did you **test** it? ↗"
 - A wh-question with a rise is a **repeat request** — "Sorry, where did you buy it? ↗"
 
+<audio data-wave controls preload="none" src="audio/in-wh-fall.mp3">Where did you buy it? — falling</audio>
+
+<audio data-wave controls preload="none" src="audio/in-yn-rise.mp3">Did you test it? — rising</audio>
+
+<audio data-wave controls preload="none" src="audio/in-wh-repeat.mp3">Sorry, where did you buy it? — rising repeat</audio>
+
 ## Lists
 
 Every item rises except the last, which falls:
@@ -51,11 +57,17 @@ Every item rises except the last, which falls:
 
 The rising items signal "more coming"; the fall signals "done".
 
+<audio data-wave controls preload="none" src="audio/in-list.mp3">We checked the seals, the port, and the housing.</audio>
+
 ## Placement
 
 The nucleus lands on the **last content word** by default, but moves under contrast:
 
 - "I lost my **keys**." ↘
 - "I lost **my** keys." ↘ (not yours)
+
+<audio data-wave controls preload="none" src="audio/in-keys-default.mp3">I lost my keys — nucleus on keys</audio>
+
+<audio data-wave controls preload="none" src="audio/in-keys-contrast.mp3">I lost MY keys — nucleus on my</audio>
 
 That movement is the same mechanism as [[sentence-stress|contrastive stress]] — intonation is what that stress does to pitch.

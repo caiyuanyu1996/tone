@@ -124,6 +124,69 @@ ITEMS = [
         [("It's", None), ("waterproof", "primary"), ("but", None)],
         "fall-rise",
     ),
+    # ---- word-stress: remaining noun/verb pairs ----
+    ("ws-present-noun", "a present", "word", "a 'pre·sent", None),
+    ("ws-present-verb", "to present", "word", "to pre·'sent", None),
+    ("ws-export-noun", "an export", "word", "an 'ex·port", None),
+    ("ws-export-verb", "to export", "word", "to ex·'port", None),
+    ("ws-object-noun", "an object", "word", "an 'ob·ject", None),
+    ("ws-object-verb", "to object", "word", "to ob·'ject", None),
+    ("ws-increase-noun", "an increase", "word", "an 'in·crease", None),
+    ("ws-increase-verb", "to increase", "word", "to in·'crease", None),
+    # ---- word-stress: suffix-driven stress ----
+    ("ws-information", "information", "word", "in·for·'ma·tion", None),
+    ("ws-decision", "decision", "word", "de·'ci·sion", None),
+    ("ws-economic", "economic", "word", ",e·co·'nom·ic", None),
+    ("ws-scientific", "scientific", "word", ",sci·en·'ti·fic", None),
+    ("ws-ability", "ability", "word", "a·'bil·i·ty", None),
+    ("ws-complexity", "complexity", "word", "com·'plex·i·ty", None),
+    ("ws-identify", "identify", "word", "'i·den·ti·fy", None),
+    ("ws-organise", "organise", "word", "'or·gan·ise", None),
+    ("ws-biology", "biology", "word", "bi·'ol·o·gy", None),
+    ("ws-geometry", "geometry", "word", "ge·'om·e·try", None),
+    # ---- word-stress: compounds and practice words ----
+    ("ws-blackbird", "blackbird", "word", "'black·bird", None),
+    ("ws-black-bird", "a black bird", "word", "a black 'bird", None),
+    ("ws-greenhouse", "greenhouse", "word", "'green·house", None),
+    ("ws-green-house", "a green house", "word", "a green 'house", None),
+    ("ws-diving-mask", "diving mask", "word", "'div·ing mask", None),
+    ("ws-camera-housing", "camera housing", "word", "'cam·er·a hous·ing", None),
+    ("ws-comfortable", "comfortable", "word", "'comf·ta·ble", None),
+    ("ws-necessary", "necessary", "word", "'nec·es·sa·ry", None),
+    ("ws-necessity", "necessity", "word", "ne·'ces·si·ty", None),
+    # ---- connected-speech drills (sentence mode, no tone badge) ----
+    ("cs-an-apple", "an apple", "sentence", "an 'apple", None),
+    ("cs-turn-it-off", "turn it off", "sentence", "turn it 'off", None),
+    ("cs-pick-up", "pick up", "sentence", "pick 'up", None),
+    ("cs-i-agree", "I agree", "sentence", "I 'agree", None),
+    ("cs-go-out", "go out", "sentence", "go 'out", None),
+    ("cs-next-day", "next day", "sentence", "next 'day", None),
+    ("cs-friendship", "friendship", "word", "'friend·ship", None),
+    ("cs-must-be", "must be", "sentence", "'must be", None),
+    ("cs-ten-bikes", "ten bikes", "sentence", "ten 'bikes", None),
+    ("cs-dont-you", "don't you", "sentence", "'don't you", None),
+    ("cs-would-you", "would you", "sentence", "'would you", None),
+    ("cs-iv", "I have, I've", "sentence", "I have I've", None),
+    ("cs-hes", "he is, he's", "sentence", "he is he's", None),
+    ("cs-theyd", "they would, they'd", "sentence", "they would they'd", None),
+    # ---- sentence-stress drills ----
+    ("ss-shop", "I want to go to the shop.", "sentence", "I 'want to 'go to the 'shop", None),
+    ("ss-can-stressed", "They can do it.", "sentence", "They 'can do it", None),
+    ("ss-can-neutral", "They can do it.", "sentence", "They can 'do it", None),
+    ("ss-contrast-i", "I didn't say that.", "sentence", "'I didn't say that", None),
+    ("ss-contrast-didnt", "I didn't say that.", "sentence", "I 'didn't say that", None),
+    ("ss-contrast-say", "I didn't say that.", "sentence", "I didn't 'say that", None),
+    ("ss-contrast-that", "I didn't say that.", "sentence", "I didn't say 'that", None),
+    ("ss-weakforms", "I can have fish and chips for lunch.", "sentence",
+     "I can 'have 'fish and 'chips for 'lunch", None),
+    # ---- intonation: more contours ----
+    ("in-wh-fall", "Where did you buy it?", "sentence", "Where did you 'buy it", "falling"),
+    ("in-yn-rise", "Did you test it?", "sentence", "Did you 'test it", "rising"),
+    ("in-wh-repeat", "Sorry, where did you buy it?", "sentence", "Sorry where did you 'buy it", "rising"),
+    ("in-list", "We checked the seals, the port, and the housing.", "sentence",
+     "We checked the 'seals the 'port and the 'housing", "falling"),
+    ("in-keys-default", "I lost my keys.", "sentence", "I lost my 'keys", "falling"),
+    ("in-keys-contrast", "I lost my keys.", "sentence", "I lost 'my keys", "falling"),
 ]
 
 OUT_DIR = pathlib.Path(__file__).resolve().parent.parent / "content" / "pronunciation" / "audio"
@@ -205,10 +268,19 @@ async def generate(slug: str, text: str, mode: str, plan: list, tone: str | None
 async def main() -> None:
     only = set(sys.argv[1:])
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    failures: list[tuple[str, str]] = []
     for slug, text, mode, raw_plan, tone in ITEMS:
         if only and slug not in only:
             continue
-        await generate(slug, text, mode, coerce_plan(mode, raw_plan), tone)
+        try:
+            await generate(slug, text, mode, coerce_plan(mode, raw_plan), tone)
+        except Exception as exc:  # keep batch generation alive; report at end
+            failures.append((slug, str(exc)))
+    if failures:
+        print("\nFAILED ITEMS — fix the plan and rerun these slugs:")
+        for slug, reason in failures:
+            print(f"  {slug}: {reason}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

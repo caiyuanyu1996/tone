@@ -17,6 +17,8 @@ In a sentence, not all words are equal. **Content words** carry the beat; **func
 
 "I **WANT** to **GO** to the **SHOP**" — three beats, and *to / the* collapse to /tə/ /ðə/.
 
+<audio data-wave controls preload="none" src="audio/ss-shop.mp3">I want to go to the shop.</audio>
+
 ## Weak forms to internalise
 
 | Word | Strong | Weak |
@@ -28,7 +30,19 @@ In a sentence, not all words are equal. **Content words** carry the beat; **func
 | can | /kæn/ | /kən/ |
 | have | /hæv/ | /əv/ |
 
+Hear the weak forms in one sentence — *I can have fish and chips for lunch*: *can* /kən/, *and* /ən/, *for* /fə/, with the beats on the content words:
+
+<audio data-wave controls preload="none" src="audio/ss-weakforms.mp3">I can have fish and chips for lunch.</audio>
+
 "They **CAN** do it" (stressed = affirmative) vs "They can **DO** it" (/kən/ = neutral). The same words, two meanings, decided by stress.
+
+**Stressed can** (affirmative, /kæn/):
+
+<audio data-wave controls preload="none" src="audio/ss-can-stressed.mp3">They CAN do it.</audio>
+
+**Neutral can** (/kən/, beat on *do*):
+
+<audio data-wave controls preload="none" src="audio/ss-can-neutral.mp3">They can DO it.</audio>
 
 ## Contrastive stress
 
@@ -38,6 +52,16 @@ Stress moves to whatever is being contrasted:
 - I **didn't** say that. (denial)
 - I didn't **say** that. (maybe I wrote it)
 - I didn't say **that**. (I said something else)
+
+Same sentence, moving nucleus — tap through all four:
+
+<audio data-wave controls preload="none" src="audio/ss-contrast-i.mp3">I didn't say that — beat on I</audio>
+
+<audio data-wave controls preload="none" src="audio/ss-contrast-didnt.mp3">I didn't say that — beat on didn't</audio>
+
+<audio data-wave controls preload="none" src="audio/ss-contrast-say.mp3">I didn't say that — beat on say</audio>
+
+<audio data-wave controls preload="none" src="audio/ss-contrast-that.mp3">I didn't say that — beat on that</audio>
 
 ## Why it matters for listening
 
