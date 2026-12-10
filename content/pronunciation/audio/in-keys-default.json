@@ -1,27 +1,32 @@
 {
- "text": "I lost my keys.",
+ "text": "I lost my car keys.",
  "mode": "sentence",
- "duration": 1.439,
+ "duration": 1.731,
  "units": [
   {
    "text": "I",
-   "start": 0.133,
+   "start": 0.147,
    "end": 0.231
   },
   {
    "text": "lost",
    "start": 0.244,
-   "end": 0.633
+   "end": 0.619
   },
   {
    "text": "my",
-   "start": 0.647,
-   "end": 0.8
+   "start": 0.633,
+   "end": 0.786
+  },
+  {
+   "text": "car",
+   "start": 0.8,
+   "end": 1.092
   },
   {
    "text": "keys",
-   "start": 0.814,
-   "end": 1.439,
+   "start": 1.106,
+   "end": 1.731,
    "stress": "primary"
   }
  ],
