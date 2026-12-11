@@ -1,0 +1,18 @@
+{
+ "text": "picture",
+ "mode": "word",
+ "duration": 0.853,
+ "units": [
+  {
+   "text": "pic",
+   "start": 0.103,
+   "end": 0.424,
+   "stress": "primary"
+  },
+  {
+   "text": "ture",
+   "start": 0.424,
+   "end": 0.853
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "text": "slowly",
+ "mode": "word",
+ "duration": 0.869,
+ "units": [
+  {
+   "text": "slow",
+   "start": 0.119,
+   "end": 0.619,
+   "stress": "primary"
+  },
+  {
+   "text": "ly",
+   "start": 0.619,
+   "end": 0.869
+  }
+ ]
+}

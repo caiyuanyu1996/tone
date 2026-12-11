@@ -1,0 +1,18 @@
+{
+ "text": "sister",
+ "mode": "word",
+ "duration": 0.881,
+ "units": [
+  {
+   "text": "sis",
+   "start": 0.103,
+   "end": 0.492,
+   "stress": "primary"
+  },
+  {
+   "text": "ter",
+   "start": 0.492,
+   "end": 0.881
+  }
+ ]
+}

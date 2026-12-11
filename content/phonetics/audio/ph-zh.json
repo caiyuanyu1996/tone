@@ -1,0 +1,18 @@
+{
+ "text": "vision",
+ "mode": "word",
+ "duration": 0.786,
+ "units": [
+  {
+   "text": "vi",
+   "start": 0.119,
+   "end": 0.342,
+   "stress": "primary"
+  },
+  {
+   "text": "sion",
+   "start": 0.342,
+   "end": 0.786
+  }
+ ]
+}

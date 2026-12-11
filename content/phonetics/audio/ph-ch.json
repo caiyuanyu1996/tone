@@ -1,0 +1,13 @@
+{
+ "text": "chair",
+ "mode": "word",
+ "duration": 0.643,
+ "units": [
+  {
+   "text": "chair",
+   "start": 0.101,
+   "end": 0.643,
+   "stress": "primary"
+  }
+ ]
+}

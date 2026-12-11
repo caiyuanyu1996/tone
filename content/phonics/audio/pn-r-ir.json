@@ -1,0 +1,13 @@
+{
+ "text": "bird",
+ "mode": "word",
+ "duration": 0.717,
+ "units": [
+  {
+   "text": "bird",
+   "start": 0.106,
+   "end": 0.717,
+   "stress": "primary"
+  }
+ ]
+}

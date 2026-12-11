@@ -1,0 +1,18 @@
+{
+ "text": "little",
+ "mode": "word",
+ "duration": 0.8,
+ "units": [
+  {
+   "text": "lit",
+   "start": 0.133,
+   "end": 0.467,
+   "stress": "primary"
+  },
+  {
+   "text": "tle",
+   "start": 0.467,
+   "end": 0.8
+  }
+ ]
+}

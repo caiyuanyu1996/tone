@@ -1,0 +1,18 @@
+{
+ "text": "about",
+ "mode": "word",
+ "duration": 0.814,
+ "units": [
+  {
+   "text": "a",
+   "start": 0.147,
+   "end": 0.281
+  },
+  {
+   "text": "bout",
+   "start": 0.281,
+   "end": 0.814,
+   "stress": "primary"
+  }
+ ]
+}

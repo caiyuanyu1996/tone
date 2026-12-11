@@ -1,0 +1,18 @@
+{
+ "text": "giant",
+ "mode": "word",
+ "duration": 0.897,
+ "units": [
+  {
+   "text": "gi",
+   "start": 0.133,
+   "end": 0.439,
+   "stress": "primary"
+  },
+  {
+   "text": "ant",
+   "start": 0.439,
+   "end": 0.897
+  }
+ ]
+}

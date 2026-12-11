@@ -1,0 +1,13 @@
+{
+ "text": "bread",
+ "mode": "word",
+ "duration": 0.699,
+ "units": [
+  {
+   "text": "bread",
+   "start": 0.101,
+   "end": 0.699,
+   "stress": "primary"
+  }
+ ]
+}

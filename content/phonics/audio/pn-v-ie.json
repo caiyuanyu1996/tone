@@ -1,0 +1,13 @@
+{
+ "text": "pie",
+ "mode": "word",
+ "duration": 0.647,
+ "units": [
+  {
+   "text": "pie",
+   "start": 0.147,
+   "end": 0.647,
+   "stress": "primary"
+  }
+ ]
+}

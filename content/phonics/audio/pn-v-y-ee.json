@@ -1,0 +1,18 @@
+{
+ "text": "happy",
+ "mode": "word",
+ "duration": 0.703,
+ "units": [
+  {
+   "text": "hap",
+   "start": 0.119,
+   "end": 0.469,
+   "stress": "primary"
+  },
+  {
+   "text": "py",
+   "start": 0.469,
+   "end": 0.703
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "text": "drum",
+ "mode": "word",
+ "duration": 0.661,
+ "units": [
+  {
+   "text": "drum",
+   "start": 0.119,
+   "end": 0.661,
+   "stress": "primary"
+  }
+ ]
+}

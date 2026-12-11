@@ -1,0 +1,18 @@
+{
+ "text": "wanted",
+ "mode": "word",
+ "duration": 0.925,
+ "units": [
+  {
+   "text": "want",
+   "start": 0.119,
+   "end": 0.656,
+   "stress": "primary"
+  },
+  {
+   "text": "ed",
+   "start": 0.656,
+   "end": 0.925
+  }
+ ]
+}

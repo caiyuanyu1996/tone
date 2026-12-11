@@ -1,0 +1,18 @@
+{
+ "text": "village",
+ "mode": "word",
+ "duration": 0.856,
+ "units": [
+  {
+   "text": "vil",
+   "start": 0.119,
+   "end": 0.435,
+   "stress": "primary"
+  },
+  {
+   "text": "lage",
+   "start": 0.435,
+   "end": 0.856
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "text": "city",
+ "mode": "word",
+ "duration": 0.713,
+ "units": [
+  {
+   "text": "ci",
+   "start": 0.101,
+   "end": 0.407,
+   "stress": "primary"
+  },
+  {
+   "text": "ty",
+   "start": 0.407,
+   "end": 0.713
+  }
+ ]
+}

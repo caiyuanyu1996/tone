@@ -1,0 +1,18 @@
+{
+ "text": "station",
+ "mode": "word",
+ "duration": 0.981,
+ "units": [
+  {
+   "text": "sta",
+   "start": 0.119,
+   "end": 0.489,
+   "stress": "primary"
+  },
+  {
+   "text": "tion",
+   "start": 0.489,
+   "end": 0.981
+  }
+ ]
+}

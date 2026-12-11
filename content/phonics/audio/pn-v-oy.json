@@ -1,0 +1,13 @@
+{
+ "text": "boy",
+ "mode": "word",
+ "duration": 0.671,
+ "units": [
+  {
+   "text": "boy",
+   "start": 0.101,
+   "end": 0.671,
+   "stress": "primary"
+  }
+ ]
+}

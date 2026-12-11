@@ -1,0 +1,13 @@
+{
+ "text": "voice",
+ "mode": "word",
+ "duration": 0.786,
+ "units": [
+  {
+   "text": "voice",
+   "start": 0.106,
+   "end": 0.786,
+   "stress": "primary"
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "text": "cats",
+ "mode": "word",
+ "duration": 0.786,
+ "units": [
+  {
+   "text": "cats",
+   "start": 0.119,
+   "end": 0.786,
+   "stress": "primary"
+  }
+ ]
+}

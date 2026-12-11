@@ -1,0 +1,13 @@
+{
+ "text": "rain",
+ "mode": "word",
+ "duration": 0.661,
+ "units": [
+  {
+   "text": "rain",
+   "start": 0.106,
+   "end": 0.661,
+   "stress": "primary"
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "text": "tea",
+ "mode": "word",
+ "duration": 0.606,
+ "units": [
+  {
+   "text": "tea",
+   "start": 0.133,
+   "end": 0.606,
+   "stress": "primary"
+  }
+ ]
+}

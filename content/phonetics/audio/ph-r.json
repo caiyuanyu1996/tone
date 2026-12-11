@@ -1,0 +1,13 @@
+{
+ "text": "red",
+ "mode": "word",
+ "duration": 0.618,
+ "units": [
+  {
+   "text": "red",
+   "start": 0.104,
+   "end": 0.618,
+   "stress": "primary"
+  }
+ ]
+}

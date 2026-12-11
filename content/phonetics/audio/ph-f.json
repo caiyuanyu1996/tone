@@ -1,0 +1,13 @@
+{
+ "text": "fish",
+ "mode": "word",
+ "duration": 0.683,
+ "units": [
+  {
+   "text": "fish",
+   "start": 0.1,
+   "end": 0.683,
+   "stress": "primary"
+  }
+ ]
+}
