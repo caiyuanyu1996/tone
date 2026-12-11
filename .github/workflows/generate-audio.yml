@@ -62,7 +62,11 @@ jobs:
           HTTPS_PROXY: ${{ secrets.HTTPS_PROXY }}
           HTTP_PROXY: ${{ secrets.HTTP_PROXY }}
         run: |
-          ffmpeg -version | head -n 1 || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -n 1
           python scripts/fetch_isolated.py
 
       - name: Commit generated files
