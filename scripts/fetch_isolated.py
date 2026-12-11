@@ -7,8 +7,8 @@ content/phonetics/audio/<slug>.iso.mp3 for the 48-phoneme chart.
 - Diphthongs ("glide"): two vowel recordings joined with a short crossfade.
 - Traditional cluster symbols ("cluster"): two consonant recordings concatenated.
 
-Runs on GitHub-hosted ubuntu (ffmpeg/ffprobe preinstalled). Fails loudly per
-item so a renamed Commons file never silently ships a missing clip.
+Runs on GitHub-hosted ubuntu (the workflow apt-installs ffmpeg when absent).
+Fails loudly per item so a renamed Commons file never silently ships a missing clip.
 """
 
 from __future__ import annotations
@@ -155,9 +155,14 @@ def build(slug: str, mode: str, parts: list[str], work: pathlib.Path) -> None:
         run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(local_parts[0]), "-i", str(local_parts[1]),
              "-filter_complex", "acrossfade=d=0.22:c1=tri:c2=tri", *LAME, str(out)])
     elif mode == "cluster":
-        # Tight 0.05 s overlap keeps the release audible but the pair reads as one cluster.
+        # Source consonant oggs run ~2 s each; trim every part to 1.0 s first so
+        # the tight 0.05 s overlap stays well inside the duration ceiling while
+        # the release remains audible and the pair reads as one cluster.
         run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(local_parts[0]), "-i", str(local_parts[1]),
-             "-filter_complex", "acrossfade=d=0.05:c1=tri:c2=tri", *LAME, str(out)])
+             "-filter_complex",
+             "[0:a]atrim=0:1.0,asetpts=PTS-STARTPTS[a0];"
+             "[1:a]atrim=0:1.0,asetpts=PTS-STARTPTS[a1];"
+             "[a0][a1]acrossfade=d=0.05:c1=tri:c2=tri", *LAME, str(out)])
     else:
         raise RuntimeError(f"unknown mode {mode}")
 
