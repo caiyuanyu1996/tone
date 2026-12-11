@@ -250,6 +250,33 @@
       color: var(--gray);
     }
 
+    .ipa-sounds {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 5px;
+    }
+
+    .ipa-sound {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+
+      .wave-compact {
+        margin: 0;
+      }
+    }
+
+    .ipa-sound-label {
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gray);
+      user-select: none;
+    }
+
     .wave-compact .wave-play {
       width: 30px;
       height: 30px;
@@ -349,6 +376,15 @@
 
       .ipa-word {
         font-size: 0.76rem;
+      }
+
+      .ipa-sounds {
+        gap: 10px;
+        margin-top: 3px;
+      }
+
+      .ipa-sound-label {
+        font-size: 0.6rem;
       }
     }
   }

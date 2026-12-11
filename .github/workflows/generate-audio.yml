@@ -55,6 +55,16 @@ jobs:
             python scripts/gen-audio.py
           fi
 
+      - name: Fetch isolated IPA recordings from Wikimedia Commons
+        env:
+          # Full 48-symbol set every run; clips are skipped by nothing yet,
+          # so keep this step deterministic and fail the run on any missing source.
+          HTTPS_PROXY: ${{ secrets.HTTPS_PROXY }}
+          HTTP_PROXY: ${{ secrets.HTTP_PROXY }}
+        run: |
+          ffmpeg -version | head -n 1 || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
+          python scripts/fetch_isolated.py
+
       - name: Commit generated files
         if: always()
         run: |

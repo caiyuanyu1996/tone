@@ -65,6 +65,10 @@ interface GlideNote {
 
 let sharedCtx: AudioContext | null = null
 const players: WavePlayer[] = []
+// The one clip currently allowed to play (or still starting). A play() call
+// stays pending for a tick on slow networks; tracking the requester (instead
+// of reading audio.paused) is what prevents two cards overlapping on fast clicks.
+let activePlayer: WavePlayer | null = null
 
 function getAudioContext(): AudioContext {
   if (!sharedCtx) {
@@ -233,6 +237,7 @@ class WavePlayer {
   wired = false
   activeUnit = -1
   compact = false
+  playToken = 0
 
   constructor(audio: HTMLAudioElement, compactMode = false) {
     this.audio = audio
@@ -243,7 +248,7 @@ class WavePlayer {
     this.button = document.createElement("button")
     this.button.type = "button"
     this.button.className = "wave-play"
-    this.button.setAttribute("aria-label", "Play")
+    this.button.setAttribute("aria-label", audio.dataset.label || "Play")
 
     if (compactMode) {
       wrapper.append(this.button)
@@ -252,15 +257,18 @@ class WavePlayer {
       audio.classList.add("wave-source")
       this.button.addEventListener("click", () => this.toggle())
       audio.addEventListener("ended", () => {
+        if (activePlayer === this) activePlayer = null
+        this.playToken++
         this.button.classList.remove("is-playing")
         audio.currentTime = 0
       })
       audio.addEventListener("pause", () => this.button.classList.remove("is-playing"))
       audio.addEventListener("play", () => this.button.classList.add("is-playing"))
 
-      // Inside a sound card the whole card is the click target.
+      // With one audio per card the whole card is the click target; cards that
+      // carry two audios (isolated sound + key word) use their buttons directly.
       const card = audio.closest<HTMLElement>(".ipa-card, .pn-card")
-      if (card) {
+      if (card && card.querySelectorAll('audio[data-wave="compact"]').length === 1) {
         card.tabIndex = 0
         card.setAttribute("role", "button")
         card.addEventListener("click", (event) => {
@@ -319,6 +327,7 @@ class WavePlayer {
       this.positionUnits()
     })
     audio.addEventListener("ended", () => {
+      if (activePlayer === this) activePlayer = null
       this.button.classList.remove("is-playing")
       this.setActiveUnit(-1)
       cancelAnimationFrame(this.raf)
@@ -524,28 +533,59 @@ class WavePlayer {
     }
   }
 
+  // Invalidates any pending/active playback on this player, including a
+  // play() promise that has not resolved yet.
+  private async abortPlay() {
+    this.playToken++
+    if (activePlayer === this) activePlayer = null
+    try {
+      await this.audio.pause()
+    } catch {
+      /* pause() rejects the pending play() with AbortError, which is the goal */
+    }
+    this.button.classList.remove("is-playing")
+  }
+
   private async toggle() {
-    if (this.audio.paused) {
-      for (const player of players) {
-        if (player !== this && !player.audio.paused) {
-          void player.audio.pause()
-          player.button.classList.remove("is-playing")
-          if (!player.compact) {
-            cancelAnimationFrame(player.raf)
-            player.setActiveUnit(-1)
-            player.draw()
-          }
-        }
-      }
-      if (this.compact) {
-        try {
-          await this.audio.play()
-          this.button.classList.add("is-playing")
-        } catch {
-          this.button.classList.remove("is-playing")
-        }
+    if (this.compact) {
+      // This card already owns playback (playing or still loading): pause it.
+      if (activePlayer === this) {
+        await this.abortPlay()
         return
       }
+      // Stop the previous owner before starting, even if it is still loading.
+      if (activePlayer) await activePlayer.abortPlay()
+      const token = ++this.playToken
+      activePlayer = this
+      try {
+        await this.audio.play()
+        // A newer click may have taken over while play() was in flight.
+        if (token !== this.playToken || activePlayer !== this) {
+          this.audio.pause().catch(() => {})
+          return
+        }
+        this.button.classList.add("is-playing")
+      } catch {
+        if (activePlayer === this) activePlayer = null
+        this.button.classList.remove("is-playing")
+      }
+      return
+    }
+
+    if (this.audio.paused) {
+      for (const player of players) {
+        if (player === this) continue
+        if (player.compact) {
+          await player.abortPlay()
+        } else if (!player.audio.paused) {
+          void player.audio.pause()
+          player.button.classList.remove("is-playing")
+          cancelAnimationFrame(player.raf)
+          player.setActiveUnit(-1)
+          player.draw()
+        }
+      }
+      activePlayer = this
       const ctx = getAudioContext()
       if (ctx.state === "suspended") await ctx.resume()
       await this.ensureAnalysis()
@@ -553,12 +593,11 @@ class WavePlayer {
       this.button.classList.add("is-playing")
       this.loop()
     } else {
+      if (activePlayer === this) activePlayer = null
       await this.audio.pause()
       this.button.classList.remove("is-playing")
-      if (!this.compact) {
-        cancelAnimationFrame(this.raf)
-        this.draw()
-      }
+      cancelAnimationFrame(this.raf)
+      this.draw()
     }
   }
 
@@ -865,6 +904,9 @@ class WavePlayer {
 }
 
 function enhanceAll() {
+  // Quartz SPA navigation swaps the DOM; any player from the previous page is
+  // detached and can no longer own playback.
+  activePlayer = null
   document.querySelectorAll<HTMLAudioElement>(`audio[data-wave]:not([${MARK}])`).forEach((audio) => {
     audio.setAttribute(MARK, "")
     const compact = audio.getAttribute("data-wave") === "compact"
