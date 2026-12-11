@@ -187,9 +187,158 @@ ITEMS = [
      "We checked the 'seals the 'port and the 'housing", "falling"),
     ("in-keys-default", "I lost my car keys.", "sentence", "I lost my car 'keys", "falling"),
     ("in-keys-contrast", "I lost my car keys.", "sentence", "I lost 'my car keys", "falling"),
+    # ---- IPA chart (48 phonemes) ----
+    ("ph-iy", "see", "word", "'see", None),
+    ("ph-ih", "sit", "word", "'sit", None),
+    ("ph-eh", "ten", "word", "'ten", None),
+    ("ph-ae", "cat", "word", "'cat", None),
+    ("ph-aa", "car", "word", "'car", None),
+    ("ph-o", "hot", "word", "'hot", None),
+    ("ph-ao", "four", "word", "'four", None),
+    ("ph-uh", "book", "word", "'book", None),
+    ("ph-uw", "blue", "word", "'blue", None),
+    ("ph-ah", "cup", "word", "'cup", None),
+    ("ph-er", "bird", "word", "'bird", None),
+    ("ph-schwa", "about", "word", "a·'bout", None),
+    ("ph-ei", "day", "word", "'day", None),
+    ("ph-ai", "my", "word", "'my", None),
+    ("ph-oy", "boy", "word", "'boy", None),
+    ("ph-goat", "go", "word", "'go", None),
+    ("ph-now", "now", "word", "'now", None),
+    ("ph-near", "near", "word", "'near", None),
+    ("ph-hair", "hair", "word", "'hair", None),
+    ("ph-tour", "tour", "word", "'tour", None),
+    ("ph-p", "pen", "word", "'pen", None),
+    ("ph-b", "book", "word", "'book", None),
+    ("ph-t", "tea", "word", "'tea", None),
+    ("ph-d", "dog", "word", "'dog", None),
+    ("ph-k", "key", "word", "'key", None),
+    ("ph-g", "get", "word", "'get", None),
+    ("ph-f", "fish", "word", "'fish", None),
+    ("ph-v", "voice", "word", "'voice", None),
+    ("ph-th", "think", "word", "'think", None),
+    ("ph-dh", "this", "word", "'this", None),
+    ("ph-s", "sun", "word", "'sun", None),
+    ("ph-z", "zoo", "word", "'zoo", None),
+    ("ph-sh", "ship", "word", "'ship", None),
+    ("ph-zh", "vision", "word", "'vi·sion", None),
+    ("ph-h", "hat", "word", "'hat", None),
+    ("ph-ch", "chair", "word", "'chair", None),
+    ("ph-j", "jump", "word", "'jump", None),
+    ("ph-m", "map", "word", "'map", None),
+    ("ph-n", "net", "word", "'net", None),
+    ("ph-ng", "sing", "word", "'sing", None),
+    ("ph-l", "leg", "word", "'leg", None),
+    ("ph-r", "red", "word", "'red", None),
+    ("ph-w", "wet", "word", "'wet", None),
+    ("ph-y", "yes", "word", "'yes", None),
+    ("ph-ts", "cats", "word", "'cats", None),
+    ("ph-dz", "beds", "word", "'beds", None),
+    ("ph-tr", "tree", "word", "'tree", None),
+    ("ph-dr", "dream", "word", "'dream", None),
+
+    # ---- Phonics patterns ----
+    ("pn-short-a", "cat", "word", "'cat", None),
+    ("pn-short-e", "bed", "word", "'bed", None),
+    ("pn-short-i", "sit", "word", "'sit", None),
+    ("pn-short-o", "dog", "word", "'dog", None),
+    ("pn-short-u", "sun", "word", "'sun", None),
+    ("pn-magic-a", "cake", "word", "'cake", None),
+    ("pn-magic-e", "these", "word", "'these", None),
+    ("pn-magic-i", "five", "word", "'five", None),
+    ("pn-magic-o", "nose", "word", "'nose", None),
+    ("pn-magic-u", "cute", "word", "'cute", None),
+    ("pn-v-ai", "rain", "word", "'rain", None),
+    ("pn-v-ay", "day", "word", "'day", None),
+    ("pn-v-ee", "tree", "word", "'tree", None),
+    ("pn-v-ea", "sea", "word", "'sea", None),
+    ("pn-v-igh", "night", "word", "'night", None),
+    ("pn-v-ie", "pie", "word", "'pie", None),
+    ("pn-v-oa", "boat", "word", "'boat", None),
+    ("pn-v-ow-snow", "snow", "word", "'snow", None),
+    ("pn-v-y-ee", "happy", "word", "'hap·py", None),
+    ("pn-v-y-ai", "fly", "word", "'fly", None),
+    ("pn-v-oo-long", "moon", "word", "'moon", None),
+    ("pn-v-oo-short", "book", "word", "'book", None),
+    ("pn-v-ou", "cloud", "word", "'cloud", None),
+    ("pn-v-ow-cow", "cow", "word", "'cow", None),
+    ("pn-v-oi", "coin", "word", "'coin", None),
+    ("pn-v-oy", "boy", "word", "'boy", None),
+    ("pn-r-ar", "car", "word", "'car", None),
+    ("pn-r-er", "sister", "word", "'sis·ter", None),
+    ("pn-r-ir", "bird", "word", "'bird", None),
+    ("pn-r-or", "horn", "word", "'horn", None),
+    ("pn-r-ur", "turn", "word", "'turn", None),
+    ("pn-r-air", "hair", "word", "'hair", None),
+    ("pn-r-ear", "ear", "word", "'ear", None),
+    ("pn-c-sh", "ship", "word", "'ship", None),
+    ("pn-c-ch", "chair", "word", "'chair", None),
+    ("pn-c-th-voiceless", "think", "word", "'think", None),
+    ("pn-c-th-voiced", "this", "word", "'this", None),
+    ("pn-c-ng", "sing", "word", "'sing", None),
+    ("pn-c-nk", "bank", "word", "'bank", None),
+    ("pn-c-ph", "phone", "word", "'phone", None),
+    ("pn-c-wh", "what", "word", "'what", None),
+    ("pn-c-ck", "back", "word", "'back", None),
+    ("pn-c-qu", "queen", "word", "'queen", None),
+    ("pn-c-dge", "bridge", "word", "'bridge", None),
+    ("pn-c-tch", "watch", "word", "'watch", None),
+    ("pn-c-kn", "knee", "word", "'knee", None),
+    ("pn-c-wr", "write", "word", "'write", None),
+    ("pn-c-mb", "climb", "word", "'climb", None),
+    ("pn-c-ll", "bell", "word", "'bell", None),
+    ("pn-hc", "cup", "word", "'cup", None),
+    ("pn-sc", "city", "word", "'ci·ty", None),
+    ("pn-hg", "goat", "word", "'goat", None),
+    ("pn-sg", "giant", "word", "'gi·ant", None),
+    ("pn-b-bl", "blue", "word", "'blue", None),
+    ("pn-b-br", "bread", "word", "'bread", None),
+    ("pn-b-cl", "clap", "word", "'clap", None),
+    ("pn-b-cr", "crab", "word", "'crab", None),
+    ("pn-b-dr", "drum", "word", "'drum", None),
+    ("pn-b-fl", "flag", "word", "'flag", None),
+    ("pn-b-fr", "frog", "word", "'frog", None),
+    ("pn-b-gl", "glass", "word", "'glass", None),
+    ("pn-b-gr", "green", "word", "'green", None),
+    ("pn-b-pl", "plate", "word", "'plate", None),
+    ("pn-b-pr", "press", "word", "'press", None),
+    ("pn-b-sk", "skip", "word", "'skip", None),
+    ("pn-b-sl", "slow", "word", "'slow", None),
+    ("pn-b-sm", "small", "word", "'small", None),
+    ("pn-b-sn", "snake", "word", "'snake", None),
+    ("pn-b-sp", "spot", "word", "'spot", None),
+    ("pn-b-st", "star", "word", "'star", None),
+    ("pn-b-sw", "swim", "word", "'swim", None),
+    ("pn-b-tr", "train", "word", "'train", None),
+    ("pn-b-tw", "twin", "word", "'twin", None),
+    ("pn-b-scr", "scrap", "word", "'scrap", None),
+    ("pn-b-spl", "splash", "word", "'splash", None),
+    ("pn-b-spr", "spring", "word", "'spring", None),
+    ("pn-b-str", "street", "word", "'street", None),
+    ("pn-end-le", "little", "word", "'lit·tle", None),
+    ("pn-end-tion", "station", "word", "'sta·tion", None),
+    ("pn-end-sion", "vision", "word", "'vi·sion", None),
+    ("pn-end-ture", "picture", "word", "'pic·ture", None),
+    ("pn-end-age", "village", "word", "'vil·lage", None),
+    ("pn-end-ed-t", "walked", "word", "'walked", None),
+    ("pn-end-ed-d", "played", "word", "'played", None),
+    ("pn-end-ed-id", "wanted", "word", "'want·ed", None),
+    ("pn-end-s-s", "cats", "word", "'cats", None),
+    ("pn-end-s-z", "dogs", "word", "'dogs", None),
+    ("pn-end-es", "boxes", "word", "'box·es", None),
+    ("pn-end-ly", "slowly", "word", "'slow·ly", None),
 ]
 
-OUT_DIR = pathlib.Path(__file__).resolve().parent.parent / "content" / "pronunciation" / "audio"
+CONTENT_DIR = pathlib.Path(__file__).resolve().parent.parent / "content"
+
+
+def out_dir_for(slug: str) -> pathlib.Path:
+    """Route clips to their section: ph- = phoneme chart, pn- = phonics."""
+    if slug.startswith("ph-"):
+        return CONTENT_DIR / "phonetics" / "audio"
+    if slug.startswith("pn-"):
+        return CONTENT_DIR / "phonics" / "audio"
+    return CONTENT_DIR / "pronunciation" / "audio"
 
 
 def word_units(boundary: dict, syllables: list[tuple[str, str | None]]) -> list[dict]:
@@ -233,8 +382,10 @@ def build_units(mode: str, plan: list, boundaries: list[dict]) -> list[dict]:
 
 
 async def generate(slug: str, text: str, mode: str, plan: list, tone: str | None) -> None:
+    out_dir = out_dir_for(slug)
+    out_dir.mkdir(parents=True, exist_ok=True)
     communicate = edge_tts.Communicate(text, VOICE, rate=RATE, boundary="WordBoundary")
-    mp3_path = OUT_DIR / f"{slug}.mp3"
+    mp3_path = out_dir / f"{slug}.mp3"
     boundaries = []
     with open(mp3_path, "wb") as audio:
         async for chunk in communicate.stream():
@@ -260,14 +411,13 @@ async def generate(slug: str, text: str, mode: str, plan: list, tone: str | None
     }
     if tone:
         manifest["tone"] = tone
-    with open(OUT_DIR / f"{slug}.json", "w", encoding="utf-8") as manifest_file:
+    with open(out_dir / f"{slug}.json", "w", encoding="utf-8") as manifest_file:
         json.dump(manifest, manifest_file, ensure_ascii=False, indent=1)
     print(f"{slug} ({mode}): {len(units)} units, {manifest['duration']}s")
 
 
 async def main() -> None:
     only = set(sys.argv[1:])
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
     failures: list[tuple[str, str]] = []
     for slug, text, mode, raw_plan, tone in ITEMS:
         if only and slug not in only:

@@ -8,6 +8,8 @@ English is a **stress-timed** language. Some syllables are long and clear; the r
 
 ## Start here
 
+- [[phonetics/index|The 48 phonemes]] — the vowel and consonant symbols of English, each with a key word and audio
+- [[phonics/index|Phonics]] — 89 spelling patterns that map letters onto those sounds
 - [[pronunciation/index|Pronunciation]] — stress, rhythm, intonation and connected speech, with a built-in order of work
 - [English Notes](https://en.caiyuanyu.cc/) — grammar: tense, articles and agreement
 - [Word Notes](https://word.caiyuanyu.cc/) — prefixes, roots, suffixes and one page per word

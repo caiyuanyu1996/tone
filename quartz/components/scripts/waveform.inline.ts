@@ -232,16 +232,49 @@ class WavePlayer {
   source: MediaElementAudioSourceNode | null = null
   wired = false
   activeUnit = -1
+  compact = false
 
-  constructor(audio: HTMLAudioElement) {
+  constructor(audio: HTMLAudioElement, compactMode = false) {
     this.audio = audio
+    this.compact = compactMode
     const wrapper = document.createElement("div")
-    wrapper.className = "wave-player"
+    wrapper.className = compactMode ? "wave-player wave-compact" : "wave-player"
 
     this.button = document.createElement("button")
     this.button.type = "button"
     this.button.className = "wave-play"
     this.button.setAttribute("aria-label", "Play")
+
+    if (compactMode) {
+      wrapper.append(this.button)
+      audio.insertAdjacentElement("afterend", wrapper)
+      audio.removeAttribute("controls")
+      audio.classList.add("wave-source")
+      this.button.addEventListener("click", () => this.toggle())
+      audio.addEventListener("ended", () => {
+        this.button.classList.remove("is-playing")
+        audio.currentTime = 0
+      })
+      audio.addEventListener("pause", () => this.button.classList.remove("is-playing"))
+      audio.addEventListener("play", () => this.button.classList.add("is-playing"))
+
+      // Inside a sound card the whole card is the click target.
+      const card = audio.closest<HTMLElement>(".ipa-card, .pn-card")
+      if (card) {
+        card.tabIndex = 0
+        card.setAttribute("role", "button")
+        card.addEventListener("click", (event) => {
+          if (event.target !== this.button) this.button.click()
+        })
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault()
+            this.button.click()
+          }
+        })
+      }
+      return
+    }
 
     const track = document.createElement("div")
     track.className = "wave-track"
@@ -497,10 +530,21 @@ class WavePlayer {
         if (player !== this && !player.audio.paused) {
           void player.audio.pause()
           player.button.classList.remove("is-playing")
-          cancelAnimationFrame(player.raf)
-          player.setActiveUnit(-1)
-          player.draw()
+          if (!player.compact) {
+            cancelAnimationFrame(player.raf)
+            player.setActiveUnit(-1)
+            player.draw()
+          }
         }
+      }
+      if (this.compact) {
+        try {
+          await this.audio.play()
+          this.button.classList.add("is-playing")
+        } catch {
+          this.button.classList.remove("is-playing")
+        }
+        return
       }
       const ctx = getAudioContext()
       if (ctx.state === "suspended") await ctx.resume()
@@ -511,8 +555,10 @@ class WavePlayer {
     } else {
       await this.audio.pause()
       this.button.classList.remove("is-playing")
-      cancelAnimationFrame(this.raf)
-      this.draw()
+      if (!this.compact) {
+        cancelAnimationFrame(this.raf)
+        this.draw()
+      }
     }
   }
 
@@ -821,7 +867,8 @@ class WavePlayer {
 function enhanceAll() {
   document.querySelectorAll<HTMLAudioElement>(`audio[data-wave]:not([${MARK}])`).forEach((audio) => {
     audio.setAttribute(MARK, "")
-    players.push(new WavePlayer(audio))
+    const compact = audio.getAttribute("data-wave") === "compact"
+    players.push(new WavePlayer(audio, compact))
   })
 }
 

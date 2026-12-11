@@ -10,6 +10,8 @@ English is a **stress-timed** language. Some syllables are long and clear, the r
 
 ## Notes
 
+- [[phonetics/index|The 48 phonemes]] — the sound inventory itself: 20 vowels and 28 consonant symbols
+- [[phonics/index|Phonics]] — how those sounds are spelled: short vowels, magic e, vowel teams, digraphs, blends and endings
 - [[word-stress|Word stress]] — where the beat falls inside a word
 - [[sentence-stress|Sentence stress & rhythm]] — which words carry the beat
 - [[intonation|Intonation]] — the melody at the end of a phrase

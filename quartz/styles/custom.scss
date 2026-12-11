@@ -190,3 +190,189 @@
     }
   }
 }
+
+// ---- Compact button-only player for sound/phonics cards ----
+.wave-compact {
+  justify-content: center;
+  margin: 2px 0 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+
+  &:hover {
+    border: none;
+  }
+
+  .wave-play {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+// ---- 48-phoneme card grid ----
+.ipa-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 10px;
+  margin: 1.1rem 0 1.8rem;
+
+  .ipa-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 14px 8px 12px;
+    border: 1px solid var(--lightgray);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--lightgray) 16%, transparent);
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      transform: translateY(-2px);
+      border-color: var(--tertiary);
+      background: color-mix(in srgb, var(--tertiary) 10%, transparent);
+      outline: none;
+    }
+
+    .ipa-symbol {
+      font-family: var(--codeFont);
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--secondary);
+    }
+
+    .ipa-word {
+      font-size: 0.85rem;
+      color: var(--gray);
+    }
+
+    .wave-compact .wave-play {
+      width: 30px;
+      height: 30px;
+
+      &::before {
+        border-width: 6px 0 6px 10px;
+      }
+
+      &.is-playing::before {
+        width: 11px;
+        height: 13px;
+      }
+    }
+  }
+}
+
+// ---- Phonics pattern card grid ----
+.pn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 10px;
+  margin: 1.1rem 0 1.8rem;
+
+  .pn-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 13px 10px 11px;
+    border: 1px solid var(--lightgray);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--lightgray) 16%, transparent);
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      transform: translateY(-2px);
+      border-color: var(--tertiary);
+      background: color-mix(in srgb, var(--tertiary) 10%, transparent);
+      outline: none;
+    }
+
+    .pn-pattern {
+      font-family: var(--codeFont);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--tertiary);
+    }
+
+    .pn-sound {
+      font-family: var(--codeFont);
+      font-size: 0.95rem;
+      color: var(--secondary);
+    }
+
+    .pn-word {
+      font-size: 0.9rem;
+      color: var(--dark);
+
+      b {
+        color: var(--tertiary);
+        font-weight: 700;
+      }
+    }
+
+    .wave-compact .wave-play {
+      width: 30px;
+      height: 30px;
+      margin-top: 2px;
+
+      &::before {
+        border-width: 6px 0 6px 10px;
+      }
+
+      &.is-playing::before {
+        width: 11px;
+        height: 13px;
+      }
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .ipa-grid {
+    grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+    gap: 8px;
+
+    .ipa-card {
+      padding: 11px 5px 9px;
+      border-radius: 12px;
+
+      .ipa-symbol {
+        font-size: 1.12rem;
+      }
+
+      .ipa-word {
+        font-size: 0.76rem;
+      }
+    }
+  }
+
+  .pn-grid {
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 8px;
+
+    .pn-card {
+      padding: 10px 6px 9px;
+      border-radius: 12px;
+
+      .pn-pattern {
+        font-size: 0.95rem;
+      }
+
+      .pn-sound {
+        font-size: 0.85rem;
+      }
+
+      .pn-word {
+        font-size: 0.82rem;
+      }
+    }
+  }
+}
+
